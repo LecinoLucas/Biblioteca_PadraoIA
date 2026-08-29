@@ -5,17 +5,28 @@ Todas as alterações notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning (SemVer)](https://semver.org/lang/pt-BR/).
 
+## [1.3.0] - 2026-08-29
+
+### Adicionado
+- **CLI Oficial `@lecinolucas/les`**:
+  - Implementação completa em TypeScript no diretório `cli/` com pacote pronto para publicação no npm.
+  - Comando `npx @lecinolucas/les init` para inicialização automática de governança em qualquer projeto.
+  - Suporte às flags `--yes` (modo não-interativo), `--force` (com backup automático `.bak`) e `--ai` (emissão de contexto estruturado para agentes de IA).
+  - Comandos preparados: `audit` (diagnóstico arquitetural), `check` (quality gate) e `update` (atualização não-destrutiva).
+  - Analisadores inteligentes: `detector-projeto.ts` (Greenfield vs Adaptativo), `detector-stack.ts` (Node.js, React, Next.js, Python, FastAPI, Django, PostgreSQL, Prisma, etc.) e `analisador-estrutura.ts` (módulos e infra).
+  - Geradores dedicados: `gerador-agents.ts` (com 21 seções canônicas e campo `LES_VERSION`), `gerador-claude.ts` e `gerador-arquitetura.ts`.
+  - Suíte de testes automatizados da CLI (`cli/tests/runner.js`) cobrindo 5 cenários críticos com 100% de aprovação.
+- **Documentação da CLI (`docs/cli.md`)**: Manual completo de instalação, comandos, flags, segurança e resolução de problemas.
+- **Expansão do README Principal**: Redação focada em compreensão em menos de 1 minuto, exemplos reais Antes vs Depois, comparativo de agentes (Claude Code, Codex, Antigravity) e Roadmap oficial.
+
+---
+
 ## [1.2.0] - 2026-08-29
 
 ### Adicionado
 - **LES Bootstrap Skill Mestre (`skills/les-bootstrap/SKILL.md`)**:
   - Transformação do LES em uma skill autônoma de bootstrap para inicialização e adaptação de projetos novos ou existentes.
-  - Mecanismo de inicialização adaptativa: gera `AGENTS.md` (com as 21 seções específicas), `CLAUDE.md` e `docs/arquitetura.md` personalizados para o projeto alvo.
-  - Desacoplamento operacional: após o bootstrap, o projeto passa a seguir seus próprios arquivos locais como fonte de verdade, sem necessidade de consultar o repositório LES a cada tarefa.
-  - Fluxos dedicados para **Projeto Novo** (análise de requisitos, módulos, stack e horizontes) e **Projeto Existente** (análise não-destrutiva de arquitetura e débitos técnicos).
-- **Documentação de Uso do Bootstrap no README**:
-  - Exemplos completos de inicialização para Node.js + React, Python + React e Projetos Legados/Existentes.
-  - Atualização do diagrama de fluxo operacional da Bootstrap Skill.
+  - Desacoplamento operacional: o projeto passa a seguir seus próprios arquivos gerados como fonte de verdade.
 
 ---
 

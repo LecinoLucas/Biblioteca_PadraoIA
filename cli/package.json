@@ -1,0 +1,54 @@
+{
+  "name": "@lecinolucas/les",
+  "version": "1.3.0",
+  "description": "CLI Oficial do Lucas Engineering Standard (LES) — Padrão de Engenharia e Bootstrap Skill para desenvolvimento assistido por IA",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "les": "dist/index.js",
+    "@lecinolucas/les": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "node tests/runner.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "lucas-engineering-standard",
+    "les",
+    "architecture",
+    "modular-monolith",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "bootstrap",
+    "governance",
+    "standards"
+  ],
+  "author": "Lucas Engineering Standard Contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LecinoLucas/LecinoLucas-engineering-standard.git",
+    "directory": "cli"
+  },
+  "bugs": {
+    "url": "https://github.com/LecinoLucas/LecinoLucas-engineering-standard/issues"
+  },
+  "homepage": "https://github.com/LecinoLucas/LecinoLucas-engineering-standard#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0"
+  }
+}

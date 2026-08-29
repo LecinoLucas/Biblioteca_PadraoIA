@@ -1,210 +1,221 @@
-# Lucas Engineering Standard (LES) — v1.2.0
+# Lucas Engineering Standard (LES) — v1.3.0
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.2.0-blue.svg)](./CHANGELOG.md)
-[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](./LICENSE)
-[![Bootstrap Skill](https://img.shields.io/badge/Skill-les--bootstrap-purple.svg)](./skills/les-bootstrap/SKILL.md)
-[![Padrão de Agentes](https://img.shields.io/badge/AI--Ready-AGENTS.md-orange.svg)](./AGENTS.md)
-
-O **Lucas Engineering Standard (LES)** é um padrão corporativo de engenharia de software e uma **Bootstrap Skill** reutilizável, projetada para capacitar desenvolvedores e **agentes de Inteligência Artificial (Claude Code, OpenAI Codex, Antigravity, GitHub Copilot)** a conceber, inicializar e governar projetos de software modernos com alto rigor técnico.
-
-> **Princípio Central**:  
-> *"Design for evolution, not for imaginary scale."*  
-> Projetar para evolução contínua, não para uma escala imaginária.
+[![NPM Version](https://img.shields.io/npm/v/@lecinolucas/les.svg?color=blue)](https://www.npmjs.com/package/@lecinolucas/les)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](./LICENSE)
+[![AI-Ready](https://img.shields.io/badge/AI--Ready-AGENTS.md-orange.svg)](./AGENTS.md)
+[![CLI](https://img.shields.io/badge/CLI-npx%20%40lecinolucas%2Fles-purple.svg)](./docs/cli.md)
 
 ---
 
-## ⚡ Como Funciona o Modelo Bootstrap Skill
+## ⏱️ O que é o LES em 1 Minuto?
 
-O LES funciona como uma **fonte de conhecimento central** e uma **Bootstrap Skill**. Ao inicializar um projeto, a IA lê o padrão LES, analisa o contexto e gera os arquivos de governança específicos para o projeto alvo:
+> **Lucas Engineering Standard (LES)** é um padrão profissional de engenharia de software e uma **CLI oficial** para desenvolvimento assistido por Inteligência Artificial (**Claude Code, OpenAI Codex, Antigravity, GitHub Copilot**), focado em arquitetura modular, segurança por padrão, alta performance, testes rigorosos, governança e evolução sustentável.
 
-```text
-                ┌───────────────────────────────────┐
-                │   Repositório Base LES (v1.2.0)   │ (Fonte de Conhecimento)
-                └─────────────────┬─────────────────┘
-                                  │
-                                  ▼
-                ┌───────────────────────────────────┐
-                │     Skill: les-bootstrap          │ (Executada na inicialização)
-                └─────────────────┬─────────────────┘
-                                  │
-                                  ▼
-                ┌───────────────────────────────────┐
-                │   Análise do Projeto Alvo         │ (Novo ou Existente)
-                └─────────────────┬─────────────────┘
-                                  │
-         ┌────────────────────────┼────────────────────────┐
-         ▼                        ▼                        ▼
-  ┌──────────────┐         ┌──────────────┐         ┌──────────────┐
-  │  AGENTS.md   │         │  CLAUDE.md   │         │ docs/        │
-  │ (Contrato    │         │ (Ponto de    │         │ arquitetura  │
-  │  do Projeto) │         │  Entrada)    │         │ .md (Real)   │
-  └──────────────┘         └──────────────┘         └──────────────┘
-                                  │
-                                  ▼
-               O Projeto passa a seguir suas próprias regras!
+### 💡 Para que serve?
+Hoje, toda vez que você inicia um projeto com uma IA, é preciso repetir as mesmas dezenas de instruções:
+*"Use MVC", "Separe controllers de services", "Faça código limpo", "Adicione paginação", "Crie soft delete", "Não invente tabelas", "Padronize os erros em JSON", "Use shadcn/ui e Tailwind", "Escreva testes com Vitest"...*
+
+O **LES resolve isso de vez**. Com um único comando:
+
+```bash
+npx @lecinolucas/les init
 ```
 
-> [!TIP]
-> Após a inicialização, a IA **não precisa consultar todo o repositório LES a cada tarefa**. O `AGENTS.md` gerado no projeto passa a ser a fonte primária de verdade.
+A CLI analisa seu projeto, identifica sua stack e cria os contratos de governança locais (`AGENTS.md`, `CLAUDE.md`, `docs/arquitetura.md`). A partir desse segundo, **qualquer IA que abrir o projeto já conhece exatamente todas as regras de engenharia**.
 
 ---
 
-## 🚀 Como Inicializar um Projeto com a Skill `les-bootstrap`
+## ⚡ Início Rápido
 
-### Passo a Passo Geral
-1. Forneça a skill [`skills/les-bootstrap/SKILL.md`](./skills/les-bootstrap/SKILL.md) ao seu agente de IA (Claude Code, Codex, Antigravity).
-2. Peça para a IA inicializar o projeto:
-   ```bash
-   claude "Execute a skill les-bootstrap para inicializar este projeto."
-   ```
-3. A IA analisa se o projeto é **Novo** ou **Existente**.
-4. A IA gera `AGENTS.md`, `CLAUDE.md` e `docs/arquitetura.md` customizados para a realidade da aplicação.
-5. O projeto está pronto para desenvolvimento ágil e padronizado.
+Na pasta do seu projeto (novo ou existente), execute:
 
----
-
-## 🛠️ Exemplos de Inicialização
-
-### Exemplo 1: Novo Projeto Node.js / TypeScript + React
-```text
-Comando: "Inicialize um novo projeto SaaS de Faturamento com Node.js, Fastify, PostgreSQL e Next.js."
-
-Resultado gerado pela skill:
-- Arquitetura: Modular Monolith (H1) com módulos: usuarios, autenticacao, faturamento, clientes.
-- AGENTS.md: Regras de código em português, DTOs Zod, contrato de erro canônico, migrations Prisma/Kysely.
-- CLAUDE.md: Comandos npm run dev, npm test, lint e fluxo de 10 passos.
-- docs/arquitetura.md: Mapeamento do fluxo de faturamento, emissão de eventos e isolamento de banco.
+```bash
+npx @lecinolucas/les init
 ```
 
-### Exemplo 2: Novo Projeto Python (FastAPI) + React
 ```text
-Comando: "Inicialize um novo sistema empresarial com FastAPI, SQLAlchemy, PostgreSQL e React."
+================================================================================
+  Lucas Engineering Standard (LES) — CLI Oficial v1.3.0
+  "Design for evolution, not for imaginary scale."
+================================================================================
 
-Resultado gerado pela skill:
-- Arquitetura: Monólito Modular com routers desacoplados e serviços de domínio em português.
-- AGENTS.md: Schemas Pydantic, sessões assíncronas do SQLAlchemy, Pytest e Playwright.
-- CLAUDE.md: Comandos pytest, uvicorn e fluxo de DoD.
-- docs/arquitetura.md: Camadas de aplicação, integrações e estrutura de banco relacional.
-```
+ℹ Analisando diretório: /meu-projeto
+  Cenário Detectado: Projeto Novo (Greenfield)
+  Linguagem / Runtime: TypeScript / Node.js
+  Backend: Node.js (Fastify / Express)
+  Frontend: React + Next.js + Tailwind CSS
+  Banco / ORM: PostgreSQL (Prisma / Kysely)
+  Módulos Mapeados: autenticacao, usuarios, faturamento, notificacoes
+ℹ Gerando arquivos de governança do LES...
+✔ Criado: AGENTS.md
+✔ Criado: CLAUDE.md
+✔ Criado: docs/arquitetura.md
+✔ Criado: docs/decisoes/ (ADRs)
 
-### Exemplo 3: Projeto Existente (Adaptação Não-Destrutiva)
-```text
-Comando: "Analise nosso projeto legado/em andamento e aplique o LES adaptativo."
-
-Resultado gerado pela skill:
-- A IA NÃO altera pastas ou renomeia código existente.
-- Mapeia os módulos reais existentes e identifica débitos técnicos.
-- Gera AGENTS.md e docs/arquitetura.md refletindo a stack real, estabelecendo que novos módulos e refatorações sigam os padrões do LES.
+✔ Inicialização concluída com sucesso!
 ```
 
 ---
 
-## 🏛️ Diagrama Conceitual da Arquitetura LES
+## 🔄 Como Funciona o Fluxo de Trabalho
 
-```mermaid
-flowchart TD
-    subgraph CLIENTES ["Borda & Clientes"]
-        WEB["Frontend React / Next.js"]
-        MOBILE["Mobile App"]
-        EXT["APIs Externas / Webhooks"]
-    end
+```text
+                 Lucas Engineering Standard (LES)
+                                │
+                        CLI Oficial / NPX
+                                │
+                                ▼
+                       npx @lecinolucas/les init
+                                │
+                                ▼
+                       seu projeto local
+                                │
+                ┌───────────────┴───────────────┐
+                ▼                               ▼
+            AGENTS.md                       CLAUDE.md
+       (Contrato do Projeto)           (Ponto de Entrada)
+                │                               │
+                └───────────────┬───────────────┘
+                                ▼
+                   Claude Code / Codex / Antigravity
+                                ▼
+                   Desenvolvimento Consistente e Seguro
+```
 
-    LB["Load Balancer / Ingress (HTTPS)"]
+> [!NOTE]
+> **O LES não precisa ser consultado inteiro a cada tarefa.** A inicialização transforma o padrão amplo do LES em regras específicas, enxutas e locais dentro do seu projeto.
 
-    subgraph BACKEND ["Modular Monolith Backend (Stateless)"]
-        direction TB
-        MW["Middlewares Globais (Auth, CorrelationId, RateLimit, Audit)"]
-        
-        subgraph MOD_AUTH ["Módulo Autenticação"]
-            AUTH_C["Controlador"] --> AUTH_S["Serviço"] --> AUTH_R["Repositório"]
-        end
+---
 
-        subgraph MOD_FIN ["Módulo Financeiro"]
-            FIN_C["Controlador"] --> FIN_S["Serviço"] --> FIN_R["Repositório"]
-            FIN_S -->|Idempotency-Key| IDEMP["Tabela Idempotência"]
-        end
+## 🤖 Como Utilizar com Agentes de IA
 
-        subgraph MOD_IA ["Módulo IA (Provider-Agnostic)"]
-            IA_S["Serviço de Negócio"] --> PROV["Interface ProvedorIA"]
-            PROV -->|Fallback| ADAPT["Adapters (Gemini / Claude / OpenAI)"]
-        end
+### 1. Usando com Claude Code
+```bash
+cd meu-projeto
+npx @lecinolucas/les init
+claude
+```
+> O Claude Code lê automaticamente o `CLAUDE.md`, que o instrui a seguir as 21 seções do `AGENTS.md` como fonte de verdade para cada alteração.
 
-        MW --> AUTH_C
-        MW --> FIN_C
-        MW --> IA_S
-        
-        FIN_S -.->|Evento: PagamentoCriado| BUS["Event Bus / Fila Interna"]
-    end
+### 2. Usando com OpenAI Codex / Copilot
+```bash
+cd meu-projeto
+npx @lecinolucas/les init
+```
+> O arquivo `AGENTS.md` atua como a instrução mestra de contexto do workspace para Codex e GitHub Copilot.
 
-    subgraph INFRA ["Infraestrutura & Serviços Anexados"]
-        PG[("PostgreSQL
-(Schemas / Tenants)")]
-        REDIS[("Redis Cache
-(Cache-Aside & Locks)")]
-        WORKERS["Workers Assíncronos
-(Processamento & DLQ)"]
-        OTEL["Observabilidade
-(OTel / Prometheus / Loki)"]
-    end
+### 3. Usando com Google Antigravity
+> O Antigravity consome nativamente a skill [`skills/les-bootstrap/SKILL.md`](./skills/les-bootstrap/SKILL.md) e os prompts especializados presentes no repositório.
 
-    CLIENTES --> LB
-    LB --> MW
-    AUTH_R --> PG
-    FIN_R --> PG
-    FIN_S --> REDIS
-    BUS --> WORKERS
-    BACKEND -.-> OTEL
+---
+
+## 📁 Cenários de Uso
+
+### Cenário A: Criando um Projeto Novo
+```bash
+mkdir clinica-saas
+cd clinica-saas
+npx @lecinolucas/les init
+```
+**Resultado**:
+- Arquitetura: **Modular Monolith** (H1) com módulos `autenticacao`, `usuarios`, `faturamento`, `notificacoes`.
+- Contrato de código em português para regras de domínio.
+- Schemas tipados de DTOs, contrato canônico de erros JSON com `correlationId`.
+- Setup para PostgreSQL com migrations versionadas.
+
+### Cenário B: Aplicando em um Projeto Existente
+```bash
+cd sistema-legado-em-andamento
+npx @lecinolucas/les init
+```
+**Resultado**:
+- A CLI **NÃO** move pastas, não quebra código e não reescreve arquivos existentes.
+- Mapeia os frameworks e módulos reais do projeto.
+- Gera `AGENTS.md` e `docs/arquitetura.md` refletindo a arquitetura real e estabelecendo que novas features sigam as diretrizes do LES.
+
+---
+
+## 🏛️ Filosofia de Engenharia do LES
+
+1. **Modular Monolith First**: Monólito modular como baseline para 90% dos sistemas; microservices apenas sob justificativa de métricas reais de produção.
+2. **Design for Evolution, Not for Imaginary Scale**: Foco no Horizonte H1 (Agora), preparando as fronteiras para H2 (Crescimento) sem implementar complexidades prematuras de H3 (Escala).
+3. **Performance by Evidence**: *Medir antes de otimizar*; paginação obrigatória, queries parametrizadas, eliminação de N+1 e cache com TTL.
+4. **Security by Default**: Princípios *Deny-by-Default*, menor privilégio, tokens de curta duração + refresh rotativo e conformidade OWASP Top 10.
+5. **AI Provider Agnostic**: Regras de negócio nunca acopladas a um fornecedor de IA; interface `ProvedorIA` desacoplada com fallback transparente.
+6. **Governance by Design**: Decisões arquiteturais registradas como ADRs em `docs/decisoes/` e Definition of Done (DoD) com 15 critérios de qualidade.
+7. **Avoid Overengineering**: Proibição de 도입 prematuro de Kafka, Kubernetes, Redis complexo ou microservices sem justificativa técnica objetiva.
+8. **Code as Source of Truth**: Nomenclaturas em português claro para regras de domínio; termos tecnológicos universais preservados.
+
+---
+
+## 🚫 O que o LES NÃO É
+
+- ❌ **NÃO é um framework** (você pode usar Express, Fastify, NestJS, FastAPI, Django, etc.).
+- ❌ **NÃO é uma linguagem** (funciona com TypeScript, Python, Go, etc.).
+- ❌ **NÃO obriga microservices** (prioriza Monólito Modular).
+- ❌ **NÃO obriga Redis ou Kafka no Dia Zero**.
+- ❌ **NÃO obriga Kubernetes**.
+- ❌ **NÃO é acoplado a uma IA específica** (funciona com Claude, Gemini, GPT, etc.).
+
+O LES é um **padrão de engenharia adaptável, rigoroso e pragmático**.
+
+---
+
+## 🥊 Exemplo Real: Antes vs Depois do LES
+
+```text
+ANTES DO LES:
+Desenvolvedor inicia novo projeto e precisa digitar prompts gigantescos:
+"IA, use padrão de camadas"
+"IA, não coloque regra de negócio no controller"
+"IA, use soft delete com deletedAt e deletedBy"
+"IA, padronize as respostas de erro com sucesso, codigo e correlationId"
+"IA, adicione paginação obrigatória"
+"IA, não invente tabelas que não existem"
+"IA, crie testes unitários com Vitest"
+"IA, use shadcn/ui e Tailwind"
+"IA, faça a interface tratar loading, error, empty e disabled"
+... (e a IA frequentemente esquece metade das regras)
+
+DEPOIS DO LES:
+$ npx @lecinolucas/les init
+✔ AGENTS.md criado
+✔ CLAUDE.md criado
+✔ docs/arquitetura.md criado
+
+Desenvolvedor: "IA, crie o módulo de faturamento."
+IA: Lê AGENTS.md e implementa automaticamente com todas as regras, camadas,
+    segurança, testes, paginação e contrato de erro do padrão!
 ```
 
 ---
 
-## 📂 Estrutura Completa do Repositório (Base de Conhecimento)
+## 🗺️ Roadmap de Versões
 
-```text
-lucas-engineering-standard/
-├── README.md                          # Visão geral, princípios e guia de utilização
-├── LICENSE                            # Licença MIT
-├── CONTRIBUTING.md                    # Diretrizes de contribuição e SemVer
-├── CHANGELOG.md                       # Histórico de versões
-├── AGENTS.md                          # Contrato normativo de referência
-├── CLAUDE.md                          # Ponto de entrada e atalhos para Claude Code
-│
-├── skills/                            # Catálogo de Skills Especializadas
-│   ├── les-bootstrap/                 # ⭐ BOOTSTRAP SKILL MESTRE DE INICIALIZAÇÃO
-│   ├── arquitetura-modular/           # Isolamento de módulos e contratos públicos
-│   ├── escalabilidade/                # Arquitetura stateless e balanceamento de carga
-│   ├── eventos/                       # Arquitetura orientada a eventos e DLQs
-│   ├── concorrencia/                  # Race conditions, bloqueio otimista e pessimista
-│   ├── resiliencia/                   # Timeouts, retries com jitter e circuit breakers
-│   ├── multi-tenant/                  # Isolamento de dados para SaaS e empresas
-│   ├── finops/                        # Controle financeiro de IA e recursos de nuvem
-│   ├── disaster-recovery/             # Continuidade, RPO/RTO e automação de restore
-│   ├── arquitetura-de-ia/             # Providers de IA, adapters e fallbacks
-│   ├── adr/                           # Redação e governança de ADRs
-│   ├── planejamento/                  # Decomposição de escopo e análise de impacto
-│   ├── backend/                       # Implementação de APIs, services e repositórios
-│   ├── frontend/                      # Componentização, layout e acessibilidade
-│   ├── banco-de-dados/                # Migrations, índices e zero-downtime
-│   ├── testes/                        # Testes unitários e de integração
-│   ├── code-review/                   # Revisão de código
-│   └── production-readiness/          # Prontidão operacional de release
-│
-├── docs/                              # Manuais Técnicos e Guias de Referência
-│   ├── arquitetura.md                 # Modular Monolith e Horizontes H1/H2/H3
-│   ├── eventos.md                     # Event-driven architecture e envelopes
-│   ├── idempotencia-e-concorrencia.md # Chaves de idempotência e locks
-│   ├── multi-tenant-e-multiempresa.md # SaaS multi-tenant e contexto hierárquico
-│   ├── arquitetura-de-ia.md           # IA agnóstica a provedor e FinOps
-│   ├── escalabilidade-e-resiliencia.md# Cache-Aside, Filas e Circuit Breaker
-│   ├── decisoes/                      # ADRs de referência (ADR-001, 002, 003)
-│   └── ...                            # Manuais de segurança, auth, testes, etc.
-│
-├── prompts/                           # Prompts padronizados para automação
-└── templates/                         # Modelos prontos de infraestrutura e código
-```
+- **v1.0**: Padrão Fundamental (18 docs técnicos, 17 skills, 7 prompts, templates).
+- **v1.1**: Arquitetura Modular, Event-Driven, Idempotência, Resiliência, Multi-Tenant, Zero-Downtime Migrations e ADRs.
+- **v1.2**: Bootstrap Skill (`skills/les-bootstrap/SKILL.md`) e desacoplamento de projetos.
+- **v1.3 (Atual)**: **CLI Oficial (`@lecinolucas/les`)** com comando `init`, detecção inteligente de stack e testes automatizados.
+- **v1.4**: Comando `audit` com análise estática de conformidade arquitetural e detecção de arquivos longos (> 500 linhas).
+- **v1.5**: Comando `check` integrado como Quality Gate em pipelines de CI/CD.
+- **v1.6**: Comando `update` com migrações não-destrutivas de governança entre versões do LES.
+
+---
+
+## 🛠️ Comandos da CLI Oficial
+
+| Comando | Função |
+| :--- | :--- |
+| `npx @lecinolucas/les init` | Inicializa o LES adaptando as regras ao projeto atual. |
+| `npx @lecinolucas/les init --yes` | Modo não interativo (para scripts e automação). |
+| `npx @lecinolucas/les init --force` | Sobrescreve com criação de backups `.bak`. |
+| `npx @lecinolucas/les init --ai` | Emite contexto estruturado JSON para LLMs. |
+| `npx @lecinolucas/les audit` | Executa diagnóstico de conformidade do projeto. |
+| `npx @lecinolucas/les check` | Quality Gate rápido de governança e segurança. |
+| `npx @lecinolucas/les update` | Verifica e prepara atualizações de versão. |
 
 ---
 
 ## 📄 Licença
 
-Distribuído sob a licença **MIT**. Consulte [`LICENSE`](./LICENSE) para mais informações.
+Distribuído sob a licença **MIT**. Consulte [`LICENSE`](./LICENSE) para mais detalhes.
