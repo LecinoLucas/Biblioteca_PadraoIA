@@ -1,4 +1,4 @@
-# Lucas Engineering Standard (LES) — v2.1.0
+# Lucas Engineering Standard (LES) — v2.2.0
 
 [![NPM Version](https://img.shields.io/npm/v/@lecinolucas/les.svg?color=blue)](https://www.npmjs.com/package/@lecinolucas/les)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](./LICENSE)
@@ -6,19 +6,46 @@
 [![Frontend Foundation](https://img.shields.io/badge/Frontend--Foundation-Design%20System%20%7C%20shadcn-teal.svg)](./docs/frontend.md)
 [![CLI](https://img.shields.io/badge/CLI-npx%20%40lecinolucas%2Fles-purple.svg)](./docs/cli.md)
 
----
-
-## ⏱️ O que é o LES em 1 Minuto?
-
-> **Lucas Engineering Standard (LES)** é o padrão definitivo de engenharia de software e fundação de interfaces para desenvolvimento assistido por Inteligência Artificial (**Claude Code, OpenAI Codex, Antigravity, GitHub Copilot**). Ele unifica **Arquitetura de Backend Modular** e a **LES Frontend Foundation** em uma governança executável viva.
-
-### 🎯 Dois Pilares Fundamentais em Um Só Padrão:
-1. **Engineering Standard**: Arquitetura Modular Monolith, isolamento estrito de domínios, Horizontes H1/H2/H3, resiliência, idempotência, segurança OWASP e observabilidade.
-2. **LES Frontend Foundation**: Base frontend executável e reutilizável para novos projetos. A IA não precisa reinventar layouts, navegações, formulários, tabelas, modais, feedbacks ou estados a cada sistema. Design System semântico, App Shell corporativo, cadastro contextual (*in-place*), dados sensíveis mascarados e 9 estados de tela.
+> *"Design for evolution, not for imaginary scale."*
 
 ---
 
-## ⚡ Início Rápido
+## 📖 1. O que é o LES?
+
+O **Lucas Engineering Standard (LES)** é um padrão operacional de engenharia de software e arquitetura de interface para desenvolvimento assistido por Inteligência Artificial (**Claude Code, OpenAI Codex, Antigravity, GitHub Copilot**) e equipes de desenvolvimento.
+
+Ele unifica **Backend Modular (Modular Monolith)** e a **LES Frontend Foundation** em um contrato executável vivo (`AGENTS.md`), garantindo que qualquer sistema pareça desenhado e construído por uma única equipe de produto.
+
+---
+
+## 🎯 2. Qual problema ele resolve?
+
+- **Alucinação e Fragmentação por IAs**: Evita que agentes de IA inventem layouts divergentes, criem classes CSS arbitrárias, usem bibliotecas conflitantes ou adotem microsserviços prematuros.
+- **Overengineering Prematuro**: Impede a introdução antecipada de filas, Redis, Kafka ou microsserviços sem problema real comprovado.
+- **Reinvenção de Roda no Frontend**: Fornece componentes e templates executáveis prontos (App Shell, Tabelas com Debounce, Seletores Contextuais in-place, Mascaramento de Valores Sensíveis, KPIs com Drill-Down).
+- **Falta de Governança Viva**: Substitui wikis estáticas esquecidas por contratos locais executáveis (`AGENTS.md` e `.les/manifest.json`).
+
+---
+
+## 👥 3. Para quem serve?
+
+- **Desenvolvedores e Engenheiros**: Que utilizam IA diariamente e desejam manter código coeso, tipado, testável e sustentável.
+- **Líderes Técnicos e Arquitetos**: Que precisam de consistência visual e arquitetural entre dezenas de módulos e squads.
+- **Projetos Novos (Greenfield)**: Para iniciar em minutos com arquitetura modular e Frontend Foundation já configurados.
+- **Projetos Existentes (Brownfield)**: Para mapear a stack real e estabelecer regras claras de convivência e evolução sem reescrita.
+
+---
+
+## 🚫 4. O que o LES NÃO é?
+
+- **NÃO é um framework invasivo**: O LES não obriga runtime proprietário. Ele organiza código em React, TypeScript, Node.js, Python, PostgreSQL, etc.
+- **NÃO força microsserviços**: O padrão adota **Modular Monolith First** (Horizonte H1).
+- **NÃO instala Redis, Kafka ou Kubernetes por padrão**: Tecnologias distribuídas são tratadas como capacidades opcionais de Nível C (somente com necessidade comprovada).
+- **NÃO substitui o julgamento de engenharia**: O LES fornece princípios, contratos e ferramentas de validação; as decisões de produto continuam humanas.
+
+---
+
+## ⚡ 5. Início Rápido (Quick Start)
 
 Na raiz de qualquer projeto (novo ou existente), execute:
 
@@ -28,7 +55,7 @@ npx @lecinolucas/les init
 
 ```text
 ================================================================================
-  Lucas Engineering Standard (LES) — CLI Oficial v2.1.0
+  Lucas Engineering Standard (LES) — CLI Oficial v2.2.0
   "Design for evolution, not for imaginary scale."
 ================================================================================
 
@@ -44,9 +71,34 @@ npx @lecinolucas/les init
 ✔ Criado: CLAUDE.md
 ✔ Criado: docs/arquitetura.md
 ✔ Criado: docs/decisoes/ (ADRs)
+✔ Criado: .les/manifest.json
 
 ✔ Inicialização concluída com sucesso!
 ```
+
+Após o `init`, abra o seu agente de IA preferido (**Claude Code**, **Codex**, **Antigravity**). O agente lerá automaticamente o `AGENTS.md` e seguirá as regras locais.
+
+---
+
+## 🎛️ 6. Comandos da CLI Oficial
+
+| Comando | Finalidade |
+| :--- | :--- |
+| `npx @lecinolucas/les init` | Analisa a stack e gera o contrato local (`AGENTS.md`, `CLAUDE.md`, `docs/arquitetura.md`, `.les/manifest.json`). |
+| `npx @lecinolucas/les check` | Executa o Quality Gate determinístico validando presença e conformidade dos arquivos obrigatórios. |
+| `npx @lecinolucas/les audit` | Executa auditoria estruturada por categorias (Arquitetura, Banco, Segurança, Frontend, Testes, Governança). |
+| `npx @lecinolucas/les update` | Compara a versão local do projeto com a versão mais recente do LES. |
+
+---
+
+## 🏛️ 7. Classificação das Regras do LES
+
+Para evitar dogmatismos e simplificar a adoção:
+
+- **Nível A — Princípios Obrigatórios**: Simplicidade, segurança (*deny-by-default*, zero secrets), manutenibilidade, testabilidade, observabilidade mínima (logs com `correlationId`), separação de responsabilidades e limite de arquivos < 300 linhas (máx 500).
+- **Nível B — Padrões Preferenciais**: Modular Monolith First, React + TypeScript (quando React for a stack), shadcn/ui como base visual, PostgreSQL relacional, migrations versionadas e soft delete contextual.
+- **Nível C — Capacidades Opcionais / Condicionais**: Redis, Kafka, mensageria assíncrona, microsserviços, multi-tenant isolado, distributed locks, feature flags e circuit breaker. Adotados **apenas quando justificados por métricas reais**.
+
 
 ---
 
@@ -147,9 +199,9 @@ Para criação e auditoria de qualidade com agentes de IA, utilize os prompts em
 - **v1.2**: Bootstrap Skill (`skills/les-bootstrap/SKILL.md`).
 - **v1.3**: CLI Oficial (`@lecinolucas/les`) com comando `init`, analisadores e testes E2E.
 - **v2.0**: LES Frontend & UX 2.0 Standard Unificado.
-- **v2.1 (Atual)**: **LES Frontend Foundation & Executable Design System** com templates executáveis (AppShell, DataTable, SelectContextual, MaskedValue, KpiCard), padronização de configurações e separação entre Design System e Identidade do Projeto.
-- **v2.2**: Comando `audit` com análise estática de conformidade arquitetural e de componentes.
-- **v2.3**: Quality Gate `check` integrado a pipelines de CI/CD.
+- **v2.1**: **LES Frontend Foundation & Executable Design System** com templates executáveis (AppShell, DataTable, SelectContextual, MaskedValue, KpiCard) e componentes corporativos.
+- **v2.2 (Atual)**: **Hardening, Classificação Níveis A/B/C, Quality Gate `check` determinístico, `audit` categorizado transparente, `.les/manifest.json` e suporte poliglota (Node/React/Python)**.
+
 
 ---
 

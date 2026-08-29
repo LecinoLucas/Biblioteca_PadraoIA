@@ -16,6 +16,9 @@ A CLI analisa a stack, arquitetura e módulos e gera os arquivos essenciais de g
 - `AGENTS.md` (Contrato normativo e fonte de verdade viva do projeto)
 - `CLAUDE.md` (Ponto de entrada rápido para Claude Code)
 - `docs/arquitetura.md` (Documentação da arquitetura real)
+- `docs/decisoes/` (Diretório para registro de ADRs)
+- `.les/manifest.json` (Manifesto de metadados da stack e versão do LES)
+
 
 ---
 

@@ -8,6 +8,8 @@ import { gerarArquiteturaMd } from '../geradores/gerador-arquitetura.js';
 import { salvarArquivoSeguro, garantirDiretorio } from '../utilitarios/arquivo.js';
 import { gerarContextoIA, ContextoProjeto } from '../utilitarios/contexto-ai.js';
 import { banner, logSucesso, logInfo, logAviso, logDestaque, cores } from '../utilitarios/formatador.js';
+import { LES_VERSAO } from '../constantes.js';
+
 
 export interface OpcoesInit {
   yes?: boolean;
@@ -77,6 +79,19 @@ export async function executarInit(opcoes: OpcoesInit = {}): Promise<void> {
   const conteudoArquitetura = gerarArquiteturaMd(contexto);
   salvarArquivoSeguro(path.join(docsDir, 'arquitetura.md'), conteudoArquitetura, opcoesEscrita);
 
+  // Gerar .les/manifest.json (Metadados do LES)
+  const lesDir = path.join(diretorioAlvo, '.les');
+  garantirDiretorio(lesDir);
+  const manifest = {
+    versaoLes: LES_VERSAO,
+    tipoProjeto: contexto.tipoProjeto,
+    nomeProjeto: contexto.nomeProjeto,
+    dataInicializacao: new Date().toISOString(),
+    stack: contexto.stack,
+    modulos: contexto.modulosIdentificados
+  };
+  salvarArquivoSeguro(path.join(lesDir, 'manifest.json'), JSON.stringify(manifest, null, 2), { forcar: true, criarBackup: false });
+
   // Criar pasta de decisões se não existir
   garantirDiretorio(path.join(docsDir, 'decisoes'));
 
@@ -89,7 +104,9 @@ ${cores.verde}${cores.negrito}==================================================
   - ${cores.ciano}CLAUDE.md${cores.reset} (Ponto de entrada para Claude Code)
   - ${cores.ciano}docs/arquitetura.md${cores.reset} (Documentação da arquitetura real)
   - ${cores.ciano}docs/decisoes/${cores.reset} (Pasta para registros de ADRs)
+  - ${cores.ciano}.les/manifest.json${cores.reset} (Manifesto de metadados do LES)
 
   ${cores.cinza}A partir de agora, o projeto segue suas próprias regras locais.${cores.reset}
 `);
 }
+

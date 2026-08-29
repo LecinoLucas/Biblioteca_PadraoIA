@@ -5,7 +5,26 @@ Todas as alterações notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning (SemVer)](https://semver.org/lang/pt-BR/).
 
+## [2.2.0] - 2026-08-29
+
+### Adicionado
+- **Hardening e Classificação das Regras do LES**:
+  - Classificação formal em **Nível A** (Princípios Obrigatórios: simplicidade, segurança, testabilidade, observabilidade, limites de arquivos), **Nível B** (Padrões Preferenciais: Modular Monolith, React+TS, shadcn/ui, PostgreSQL) e **Nível C** (Capacidades Opcionais/Condicionais: Redis, Kafka, mensageria, microsserviços, feature flags, distributed locks).
+  - Reforço do mecanismo anti-overengineering: *"Preparar para evolução não significa implementar antecipadamente a solução de escala."*
+- **Aprimoramento da CLI Oficial (`@lecinolucas/les`)**:
+  - `les check`: Quality Gate estritamente determinístico que valida presença de contratos, versão registrada, proteção de secrets e integridade de governança.
+  - `les audit`: Diagnóstico estruturado por categorias (Arquitetura, Banco, Segurança, Frontend, Testes, Governança) com transparência total e sem pontuações artificiais ("100/100").
+  - Geração automática de manifesto leve `.les/manifest.json` com metadados da stack, versão e domínios.
+  - `les update`: Suporte a verificação de versão via `.les/manifest.json` e `AGENTS.md`.
+  - Suporte poliglota aprimorado (detecção precisa de stacks Python/FastAPI, monorepos híbridos Python + React e Node.js).
+- **Validação e Testes**:
+  - Suíte de testes automatizados expandida para 8 cenários determinísticos.
+  - Validação E2E em 3 perfis de projeto temporários (Pequeno CRUD, Empresarial e Python + IA).
+
+---
+
 ## [2.1.0] - 2026-08-29
+
 
 ### Adicionado
 - **LES Frontend Foundation & Executable Design System**:

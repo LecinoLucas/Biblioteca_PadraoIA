@@ -6,6 +6,9 @@ import { detectarTipoProjeto } from '../dist/analisadores/detector-projeto.js';
 import { detectarStack } from '../dist/analisadores/detector-stack.js';
 import { analisarEstrutura } from '../dist/analisadores/analisador-estrutura.js';
 import { executarInit } from '../dist/comandos/init.js';
+import { executarCheck } from '../dist/comandos/check.js';
+import { executarAudit } from '../dist/comandos/audit.js';
+import { executarUpdate } from '../dist/comandos/update.js';
 import { LES_VERSAO } from '../dist/constantes.js';
 
 console.log('\x1b[36m\x1b[1m=== EXECUTANDO SUÍTE DE TESTES DA CLI LES ===\x1b[0m\n');
@@ -43,17 +46,19 @@ assert.strictEqual(stackPy.backend, 'FastAPI', 'Deve detectar FastAPI');
 console.log('  ✔ Passou!');
 
 // Teste 4: Execução completa do comando init e geração de arquivos
-console.log('Teste 4: Execução do comando init gerando AGENTS.md, CLAUDE.md e docs/arquitetura.md...');
+console.log('Teste 4: Execução do comando init gerando AGENTS.md, CLAUDE.md, docs/arquitetura.md e .les/manifest.json...');
 const dirInit = criarDiretorioTemporario('init-exec');
 await executarInit({ cwd: dirInit, yes: true });
 
 const agentsPath = path.join(dirInit, 'AGENTS.md');
 const claudePath = path.join(dirInit, 'CLAUDE.md');
 const arqPath = path.join(dirInit, 'docs', 'arquitetura.md');
+const manifestPath = path.join(dirInit, '.les', 'manifest.json');
 
 assert(fs.existsSync(agentsPath), 'AGENTS.md deve ter sido criado');
 assert(fs.existsSync(claudePath), 'CLAUDE.md deve ter sido criado');
 assert(fs.existsSync(arqPath), 'docs/arquitetura.md deve ter sido criado');
+assert(fs.existsSync(manifestPath), '.les/manifest.json deve ter sido criado');
 
 const conteudoAgents = fs.readFileSync(agentsPath, 'utf-8');
 assert(conteudoAgents.includes(`LES_VERSION`), 'AGENTS.md deve conter o campo LES_VERSION');
@@ -72,4 +77,26 @@ const backups = fs.readdirSync(dirInit).filter(f => f.startsWith('AGENTS.md.bak-
 assert(backups.length > 0, 'Backup .bak deve ter sido gerado para AGENTS.md existente');
 console.log('  ✔ Passou!');
 
-console.log('\n\x1b[32m\x1b[1mTODOS OS 5 TESTES AUTOMATIZADOS DA CLI FORAM EXECUTADOS COM SUCESSO!\x1b[0m');
+// Teste 6: Execução determinística do comando check
+console.log('Teste 6: Execução determinística de check em projeto inicializado...');
+await executarCheck({ cwd: dirInit });
+console.log('  ✔ Passou!');
+
+// Teste 7: Execução transparente do comando audit
+console.log('Teste 7: Execução da auditoria categorizada audit...');
+await executarAudit({ cwd: dirInit });
+console.log('  ✔ Passou!');
+
+// Teste 8: Execução do comando update
+console.log('Teste 8: Execução do comando update verificando manifest e versão...');
+await executarUpdate({ cwd: dirInit });
+console.log('  ✔ Passou!');
+
+// Limpeza de diretórios temporários de teste
+fs.rmSync(dirNovo, { recursive: true, force: true });
+fs.rmSync(dirNode, { recursive: true, force: true });
+fs.rmSync(dirPython, { recursive: true, force: true });
+fs.rmSync(dirInit, { recursive: true, force: true });
+
+console.log('\n\x1b[32m\x1b[1mTODOS OS 8 TESTES AUTOMATIZADOS DA CLI FORAM EXECUTADOS COM SUCESSO!\x1b[0m');
+

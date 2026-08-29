@@ -1,9 +1,10 @@
 # Diretrizes Normativas: LES Frontend Foundation & UX Standard
 
 > **Padrão**: Lucas Engineering Standard (LES)  
-> **Versão**: 2.1.0  
+> **Versão**: 2.2.0  
 > **Status**: Normativo e Canônico  
 > **Lema**: *"Primeiro pense no fluxo e na experiência. A interface deve mostrar somente o que ajuda o usuário a executar a tarefa atual."*
+
 
 ---
 
