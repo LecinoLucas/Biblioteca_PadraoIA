@@ -1,0 +1,82 @@
+name: Pipeline de Integração Contínua (CI)
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  qualidade-e-seguranca:
+    name: Lint, Tipagem e SAST
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do Código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Instalar Dependências
+        run: npm ci
+
+      - name: Executar Linter
+        run: npm run lint
+
+      - name: Checagem de Tipos TypeScript
+        run: npm run typecheck
+
+      - name: Auditoria de Segurança de Dependências
+        run: npm audit --audit-level=high
+
+  testes-automatizados:
+    name: Testes Unitários e Integração
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_teste
+          POSTGRES_DB: test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout do Código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Instalar Dependências
+        run: npm ci
+
+      - name: Executar Migrations no Banco de Teste
+        run: npm run banco:migrar
+        env:
+          BANCO_HOST: localhost
+          BANCO_PORTA: 5432
+          BANCO_USUARIO: postgres
+          BANCO_SENHA: postgres_teste
+          BANCO_NOME: test_db
+
+      - name: Executar Testes com Cobertura
+        run: npm run test:coverage
+        env:
+          BANCO_HOST: localhost
+          BANCO_PORTA: 5432
+          BANCO_USUARIO: postgres
+          BANCO_SENHA: postgres_teste
+          BANCO_NOME: test_db

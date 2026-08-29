@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - BANCO_HOST=banco-dados
+      - BANCO_PORTA=5432
+      - BANCO_USUARIO=postgres
+      - BANCO_SENHA=postgres_senha_local
+      - BANCO_NOME=app_dev
+      - REDIS_HOST=cache-redis
+      - REDIS_PORTA=6379
+    depends_on:
+      banco-dados:
+        condition: service_healthy
+      cache-redis:
+        condition: service_started
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  banco-dados:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_senha_local
+      POSTGRES_DB: app_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  cache-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_dados:/data
+
+volumes:
+  postgres_dados:
+  redis_dados:

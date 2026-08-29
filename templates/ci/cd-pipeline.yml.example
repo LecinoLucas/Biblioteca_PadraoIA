@@ -1,0 +1,56 @@
+name: Pipeline de Entrega Contínua (CD)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  build-e-deploy:
+    name: Build Docker e Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do Código
+        uses: actions/checkout@v4
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Autenticar no Registro de Containers
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extrair Metadados da Imagem
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=sha,format=short
+
+      - name: Build e Push da Imagem Docker
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Executar Migrations em Produção
+        run: |
+          echo "Executando migrations pré-deploy..."
+
+      - name: Atualizar Serviço / Deploy Rolling
+        run: |
+          echo "Disparando atualização dos containers de produção..."
+
+      - name: Smoke Tests Pós-Deploy
+        run: |
+          echo "Validando endpoint /health/readiness em produção..."
+          curl -f --retry 3 --retry-delay 5 https://api.exemplo.com/health/readiness
