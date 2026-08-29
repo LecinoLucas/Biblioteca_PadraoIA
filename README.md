@@ -1,15 +1,101 @@
-# Lucas Engineering Standard (LES) — v1.1.0
+# Lucas Engineering Standard (LES) — v1.2.0
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.1.0-blue.svg)](./CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.2.0-blue.svg)](./CHANGELOG.md)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](./LICENSE)
+[![Bootstrap Skill](https://img.shields.io/badge/Skill-les--bootstrap-purple.svg)](./skills/les-bootstrap/SKILL.md)
 [![Padrão de Agentes](https://img.shields.io/badge/AI--Ready-AGENTS.md-orange.svg)](./AGENTS.md)
-[![Arquitetura](https://img.shields.io/badge/Arquitetura-Modular%20Monolith-purple.svg)](./docs/arquitetura.md)
 
-O **Lucas Engineering Standard (LES)** é um padrão corporativo de engenharia de software orientado à **evolução arquitetural, resiliência, segurança por padrão, alta performance, governança contínua e desenvolvimento assistido por agentes de Inteligência Artificial (Claude Code, OpenAI Codex, Antigravity, GitHub Copilot)**.
+O **Lucas Engineering Standard (LES)** é um padrão corporativo de engenharia de software e uma **Bootstrap Skill** reutilizável, projetada para capacitar desenvolvedores e **agentes de Inteligência Artificial (Claude Code, OpenAI Codex, Antigravity, GitHub Copilot)** a conceber, inicializar e governar projetos de software modernos com alto rigor técnico.
 
 > **Princípio Central**:  
 > *"Design for evolution, not for imaginary scale."*  
 > Projetar para evolução contínua, não para uma escala imaginária.
+
+---
+
+## ⚡ Como Funciona o Modelo Bootstrap Skill
+
+O LES funciona como uma **fonte de conhecimento central** e uma **Bootstrap Skill**. Ao inicializar um projeto, a IA lê o padrão LES, analisa o contexto e gera os arquivos de governança específicos para o projeto alvo:
+
+```text
+                ┌───────────────────────────────────┐
+                │   Repositório Base LES (v1.2.0)   │ (Fonte de Conhecimento)
+                └─────────────────┬─────────────────┘
+                                  │
+                                  ▼
+                ┌───────────────────────────────────┐
+                │     Skill: les-bootstrap          │ (Executada na inicialização)
+                └─────────────────┬─────────────────┘
+                                  │
+                                  ▼
+                ┌───────────────────────────────────┐
+                │   Análise do Projeto Alvo         │ (Novo ou Existente)
+                └─────────────────┬─────────────────┘
+                                  │
+         ┌────────────────────────┼────────────────────────┐
+         ▼                        ▼                        ▼
+  ┌──────────────┐         ┌──────────────┐         ┌──────────────┐
+  │  AGENTS.md   │         │  CLAUDE.md   │         │ docs/        │
+  │ (Contrato    │         │ (Ponto de    │         │ arquitetura  │
+  │  do Projeto) │         │  Entrada)    │         │ .md (Real)   │
+  └──────────────┘         └──────────────┘         └──────────────┘
+                                  │
+                                  ▼
+               O Projeto passa a seguir suas próprias regras!
+```
+
+> [!TIP]
+> Após a inicialização, a IA **não precisa consultar todo o repositório LES a cada tarefa**. O `AGENTS.md` gerado no projeto passa a ser a fonte primária de verdade.
+
+---
+
+## 🚀 Como Inicializar um Projeto com a Skill `les-bootstrap`
+
+### Passo a Passo Geral
+1. Forneça a skill [`skills/les-bootstrap/SKILL.md`](./skills/les-bootstrap/SKILL.md) ao seu agente de IA (Claude Code, Codex, Antigravity).
+2. Peça para a IA inicializar o projeto:
+   ```bash
+   claude "Execute a skill les-bootstrap para inicializar este projeto."
+   ```
+3. A IA analisa se o projeto é **Novo** ou **Existente**.
+4. A IA gera `AGENTS.md`, `CLAUDE.md` e `docs/arquitetura.md` customizados para a realidade da aplicação.
+5. O projeto está pronto para desenvolvimento ágil e padronizado.
+
+---
+
+## 🛠️ Exemplos de Inicialização
+
+### Exemplo 1: Novo Projeto Node.js / TypeScript + React
+```text
+Comando: "Inicialize um novo projeto SaaS de Faturamento com Node.js, Fastify, PostgreSQL e Next.js."
+
+Resultado gerado pela skill:
+- Arquitetura: Modular Monolith (H1) com módulos: usuarios, autenticacao, faturamento, clientes.
+- AGENTS.md: Regras de código em português, DTOs Zod, contrato de erro canônico, migrations Prisma/Kysely.
+- CLAUDE.md: Comandos npm run dev, npm test, lint e fluxo de 10 passos.
+- docs/arquitetura.md: Mapeamento do fluxo de faturamento, emissão de eventos e isolamento de banco.
+```
+
+### Exemplo 2: Novo Projeto Python (FastAPI) + React
+```text
+Comando: "Inicialize um novo sistema empresarial com FastAPI, SQLAlchemy, PostgreSQL e React."
+
+Resultado gerado pela skill:
+- Arquitetura: Monólito Modular com routers desacoplados e serviços de domínio em português.
+- AGENTS.md: Schemas Pydantic, sessões assíncronas do SQLAlchemy, Pytest e Playwright.
+- CLAUDE.md: Comandos pytest, uvicorn e fluxo de DoD.
+- docs/arquitetura.md: Camadas de aplicação, integrações e estrutura de banco relacional.
+```
+
+### Exemplo 3: Projeto Existente (Adaptação Não-Destrutiva)
+```text
+Comando: "Analise nosso projeto legado/em andamento e aplique o LES adaptativo."
+
+Resultado gerado pela skill:
+- A IA NÃO altera pastas ou renomeia código existente.
+- Mapeia os módulos reais existentes e identifica débitos técnicos.
+- Gera AGENTS.md e docs/arquitetura.md refletindo a stack real, estabelecendo que novos módulos e refatorações sigam os padrões do LES.
+```
 
 ---
 
@@ -72,19 +158,7 @@ flowchart TD
 
 ---
 
-## 🎯 Por que o LES?
-
-1. **Modular Monolith First**: Evita a complexidade prematura de dezenas de microsserviços sem abrir mão do isolamento de código e fronteiras limpas.
-2. **Horizontes de Arquitetura (H1, H2, H3)**: Foco no que é essencial hoje (H1), preparando o terreno para crescimento (H2) e extração de serviços (H3) apenas sob justificativa real.
-3. **Código de Negócio em Português**: Domínio expresso de forma clara, natural e sem traduções artificiais (`ProcessarFaturaServico`, `CalcularImposto`).
-4. **Idempotência e Concorrência Nativas**: Chaves de idempotência em rotas críticas e controle de concorrência otimista/pessimista.
-5. **IA como Provider Desacoplado**: Conectores para Gemini, Claude e OpenAI com fallback automático, parametrização dinâmica e FinOps.
-6. **Zero-Downtime Migrations**: Alterações de banco em produção através do ciclo seguro *Expand & Contract*.
-7. **Definition of Done (DoD) Completa**: 15 critérios rigorosos para garantir que nenhuma feature entre em produção sem qualidade comprovada.
-
----
-
-## 📂 Estrutura Completa do Repositório
+## 📂 Estrutura Completa do Repositório (Base de Conhecimento)
 
 ```text
 lucas-engineering-standard/
@@ -92,40 +166,11 @@ lucas-engineering-standard/
 ├── LICENSE                            # Licença MIT
 ├── CONTRIBUTING.md                    # Diretrizes de contribuição e SemVer
 ├── CHANGELOG.md                       # Histórico de versões
-├── AGENTS.md                          # Contrato mestre normativo para agentes de IA
+├── AGENTS.md                          # Contrato normativo de referência
 ├── CLAUDE.md                          # Ponto de entrada e atalhos para Claude Code
 │
-├── docs/                              # Manuais e Guias de Referência Técnica
-│   ├── arquitetura.md                 # Modular Monolith, fronteiras e horizontes H1/H2/H3
-│   ├── backend.md                     # Camadas modulares, contratos públicos e REST
-│   ├── frontend.md                    # React, Tailwind, shadcn/ui, a11y e 6 estados visuais
-│   ├── banco-de-dados.md              # Migrations, índices e Zero-Downtime (Expand & Contract)
-│   ├── eventos.md                     # Eventos de domínio/integração, produtores, consumidores, DLQs
-│   ├── idempotencia-e-concorrencia.md # IdempotencyKey, bloqueio otimista/pessimista e locks
-│   ├── multi-tenant-e-multiempresa.md # SaaS multi-tenant e hierarquia Usuário->Empresa->Filial
-│   ├── arquitetura-de-ia.md           # IA como Provider agnóstico, fallbacks e FinOps
-│   ├── escalabilidade-e-resiliencia.md# Stateless, Cache-Aside com TTL, Filas e Circuit Breakers
-│   ├── seguranca.md                   # OWASP Top 10, sanitização, secrets e uploads seguros
-│   ├── autenticacao.md                # Tokens de curta duração, refresh rotativo em HttpOnly e MFA
-│   ├── autorizacao.md                 # RBAC/PBAC granular no padrão modulo.recurso.acao
-│   ├── governanca.md                  # FinOps, Feature Flags, Disaster Recovery e Definition of Done
-│   ├── auditoria.md                   # Schema de auditoria estruturado e proteção de dados
-│   ├── configuracao.md                # Módulo central de configurações em abas
-│   ├── tratamento-de-erros.md         # Contrato unificado de erro com correlationId
-│   ├── testes.md                      # Pirâmide de testes (Vitest/Pytest, Playwright, k6)
-│   ├── performance.md                 # Medir antes de otimizar, paginação e eliminação de N+1
-│   ├── observabilidade.md             # OpenTelemetry, logs JSON, métricas RED/USE e SLI/SLO/SLA
-│   ├── integracoes.md                 # Resiliência de APIs externas e webhooks assinados
-│   ├── producao.md                    # 12-Factor, multi-stage Docker e planos de rollback
-│   ├── ci-cd.md                       # Pipelines de integração e entrega contínua
-│   ├── inteligencia-artificial.md     # Protocolo de atuação de 7 etapas para agentes
-│   └── decisoes/                      # Architecture Decision Records (ADRs)
-│       ├── TEMPLATE.md
-│       ├── ADR-001-modular-monolith.md
-│       ├── ADR-002-provedor-ia.md
-│       └── ADR-003-estrategia-cache.md
-│
-├── skills/                            # 27 Skills especializadas para agentes de IA
+├── skills/                            # Catálogo de Skills Especializadas
+│   ├── les-bootstrap/                 # ⭐ BOOTSTRAP SKILL MESTRE DE INICIALIZAÇÃO
 │   ├── arquitetura-modular/           # Isolamento de módulos e contratos públicos
 │   ├── escalabilidade/                # Arquitetura stateless e balanceamento de carga
 │   ├── eventos/                       # Arquitetura orientada a eventos e DLQs
@@ -135,45 +180,27 @@ lucas-engineering-standard/
 │   ├── finops/                        # Controle financeiro de IA e recursos de nuvem
 │   ├── disaster-recovery/             # Continuidade, RPO/RTO e automação de restore
 │   ├── arquitetura-de-ia/             # Providers de IA, adapters e fallbacks
-│   ├── adr/                           # Redação e governança de Architecture Decision Records
+│   ├── adr/                           # Redação e governança de ADRs
 │   ├── planejamento/                  # Decomposição de escopo e análise de impacto
-│   ├── arquitetura/                   # Desenho de módulos, camadas e contratos
 │   ├── backend/                       # Implementação de APIs, services e repositórios
-│   ├── frontend/                      # Componentização, layout responsivo e acessibilidade
-│   ├── banco-de-dados/                # Migrations versionadas, índices e constraints
-│   ├── autenticacao/                  # Login, refresh token rotativo e sessões
-│   ├── seguranca/                     # Auditoria OWASP, sanitização e proteção de borda
-│   ├── governanca/                    # Permissões e conformidade regulatória
+│   ├── frontend/                      # Componentização, layout e acessibilidade
+│   ├── banco-de-dados/                # Migrations, índices e zero-downtime
 │   ├── testes/                        # Testes unitários e de integração
-│   ├── e2e/                           # Testes de ponta a ponta com Playwright
-│   ├── performance/                   # Otimização de queries, profiling e k6
-│   ├── integracoes/                   # Clientes HTTP resilientes e webhooks
-│   ├── docker/                        # Multi-stage Dockerfiles e compose
-│   ├── ci-cd/                         # Pipelines GitHub Actions para CI e CD
-│   ├── observabilidade/               # Instrumentação de logs, métricas e health checks
-│   ├── code-review/                   # Revisão rigorosa de código baseada no LES
-│   └── production-readiness/          # Validação final antes de releases de produção
+│   ├── code-review/                   # Revisão de código
+│   └── production-readiness/          # Prontidão operacional de release
 │
-├── prompts/                           # 12 Prompts padronizados para automação
-│   ├── architecture-review.md         # Revisão de arquitetura modular e fronteiras
-│   ├── scalability-review.md          # Avaliação de escalabilidade e arquitetura stateless
-│   ├── architecture-decision.md       # Condução e redação de ADRs
-│   ├── resilience-review.md           # Auditoria de resiliência e tolerância a falhas
-│   ├── production-readiness.md        # Verificação operacional de release
-│   ├── novo-projeto.md                # Bootstrap de novo repositório
-│   ├── nova-feature.md                # Análise de impacto e implementação de feature
-│   ├── code-review.md                 # Revisão de código multidimensional
-│   ├── security-review.md             # Auditoria de vulnerabilidades e secrets
-│   ├── performance-review.md          # Identificação de gargalos e N+1
-│   ├── e2e-testing.md                 # Escrita de suítes de testes E2E
-│   └── production-check.md            # Checklist rápido de produção
+├── docs/                              # Manuais Técnicos e Guias de Referência
+│   ├── arquitetura.md                 # Modular Monolith e Horizontes H1/H2/H3
+│   ├── eventos.md                     # Event-driven architecture e envelopes
+│   ├── idempotencia-e-concorrencia.md # Chaves de idempotência e locks
+│   ├── multi-tenant-e-multiempresa.md # SaaS multi-tenant e contexto hierárquico
+│   ├── arquitetura-de-ia.md           # IA agnóstica a provedor e FinOps
+│   ├── escalabilidade-e-resiliencia.md# Cache-Aside, Filas e Circuit Breaker
+│   ├── decisoes/                      # ADRs de referência (ADR-001, 002, 003)
+│   └── ...                            # Manuais de segurança, auth, testes, etc.
 │
+├── prompts/                           # Prompts padronizados para automação
 └── templates/                         # Modelos prontos de infraestrutura e código
-    ├── projeto/                       # .editorconfig, .gitignore, README, env.example
-    ├── backend/                       # DTOs, Repositórios, Services e Contrato de Erro
-    ├── frontend/                      # Componentes base, estados visuais e layout
-    ├── docker/                        # Dockerfiles multi-stage (Node/Python) e compose
-    └── ci/                            # Pipelines de CI/CD para GitHub Actions
 ```
 
 ---
