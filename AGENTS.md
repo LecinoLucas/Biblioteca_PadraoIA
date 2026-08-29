@@ -1,6 +1,6 @@
 # AGENTS.md — Contrato Normativo do Lucas Engineering Standard (LES)
 
-> **Versão do LES**: 1.4.0  
+> **Versão do LES**: 1.5.0  
 > **Lema Central**: "Design for evolution, not for imaginary scale."  
 > **Status**: Documento Normativo e Fonte Canônica de Verdade
 
@@ -15,15 +15,17 @@ Este documento é o contrato mestre para desenvolvedores e agentes de IA (Claude
 
 ---
 
-## 2. Frontend & UX Standard (LES Frontend)
-Toda interface de usuário deve seguir estritamente o [`skills/les-frontend/SKILL.md`](./skills/les-frontend/SKILL.md):
-- **Reutilização**: Proibido duplicar componentes primitivos. Reutilizar componentes do Design System (`@/components/ui` com shadcn/ui e Tailwind).
-- **Design Tokens**: Estilização estrita via variáveis CSS semânticas (`--primary`, `--muted`, `--card`, `--destructive`). Zero valores arbitrários.
-- **Os 8 Estados Obrigatórios**: Toda tela/tabela trata Default, Loading (Skeleton), Success, Empty State, Error, Disabled, Readonly e Permission Denied.
-- **Cadastro Contextual**: Seletores de entidades oferecem `[+ Cadastrar novo...]` com modal in-place e seleção automática após salvar.
+## 2. Frontend & UX 2.0 Standard (LES Frontend)
+Toda interface de usuário deve seguir o [`skills/les-frontend/SKILL.md`](./skills/les-frontend/SKILL.md):
+- **Fluxo Obrigatório**: Pensar como um Product Designer antes de escrever React. Responder às 11 perguntas de UX.
+- **Regra de Ouro**: *Não criar interface apenas para preencher espaço.*
+- **Reutilização**: Reutilizar componentes do Design System (`components/ui/` com shadcn/ui e Tailwind).
+- **Design Tokens**: Estilização estrita via variáveis CSS semânticas (`--primary`, `--muted`, `--card`, `--destructive`). Zero classes com valores arbitrários.
+- **Os 9 Estados Obrigatórios**: Tratar Default, Loading (Skeleton), Success, Empty State, Error, Disabled, Readonly, Permission Denied e Offline/Unavailable.
+- **Cadastro Contextual**: Seletores de entidades oferecem `[+ Cadastrar novo...]` com modal in-place e seleção automática após salvar sem perder dados já digitados.
 - **Valores Sensíveis**: Saldos financeiros e documentos mascarados por padrão (`R$ ••••••`) com botão `Mostrar`.
 - **Ações Contextuais**: Ações em tabelas agrupadas no menu `[⋮]`.
-- **Validação de Formulários**: React Hook Form + Zod com mensagens explicativas em 3 partes (*o que / por que / como resolver*).
+- **Matriz de Superfície**: Modal (ações curtas < 6 campos), Drawer lateral (detalhes/filtros), Página (fluxos longos/wizards).
 - **Responsividade Real**: Mobile com Bottom Sheets e tabelas convertidas em Cards verticais.
 
 ---
@@ -43,7 +45,7 @@ Toda interface de usuário deve seguir estritamente o [`skills/les-frontend/SKIL
 ---
 
 ## 5. Segurança e Autenticação
-- Princípios *Deny-by-Default* e Menor Privilégio.
+- Princípios *Deny-by-Default* e Menor Privilegio.
 - JWT Access Token curto (<= 15 min) + Refresh Token rotativo em cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
 - Hashing com Argon2id ou bcrypt (fator >= 12).
 - Zero secrets no código.
@@ -52,11 +54,13 @@ Toda interface de usuário deve seguir estritamente o [`skills/les-frontend/SKIL
 
 ## 6. Definition of Done (DoD)
 Toda feature só é concluída após validar:
-- [ ] Requisito de negócio atendido
-- [ ] Separação de camadas respeitada e arquivos < 500 linhas
+- [ ] Requisito de negócio e fluxo de usuário atendidos
+- [ ] Hierarquia visual clara e sem poluição
+- [ ] Separação de camadas respeitada e arquivos < 300 linhas (máx 500)
 - [ ] Migrations reversíveis criadas
 - [ ] Segurança e autorização no backend
-- [ ] UX e Design System validados com os 8 estados tratados
+- [ ] UX e Design System validados com os 9 estados tratados
+- [ ] Cadastro contextual in-place e valores sensíveis protegidos
 - [ ] Contrato canônico de erro aplicado
 - [ ] Testes unitários/integração verdes
 - [ ] Performance (sem N+1, com paginação e debounce)
