@@ -38,9 +38,39 @@ src/
         └── servicos/     # Chamadas de API tipadas (faturaServico.ts)
 ```
 
+```
+
 ---
 
-## 2. Regra de Seleção e Reutilização de Componentes
+## 2. Catálogo de Componentes Empresariais Reutilizáveis
+
+A Fundação padroniza os seguintes componentes de negócio para uso transversal:
+
+| Componente | Responsabilidade |
+| :--- | :--- |
+| `TabelaDados` | Tabela com busca debounce (300ms), ordenação, paginação e Mobile Cards. |
+| `FiltrosTabela` | Drawer lateral e pills rápidas de filtragem avançada. |
+| `CabecalhoPagina` | Breadcrumbs, título substantivo, descrição e ação primária. |
+| `CartaoKpi` | Card de métrica acionável com variação percentual e drill-down. |
+| `GraficoLinha` | Evolução temporal contínua com Recharts e dados reais. |
+| `GraficoBarras` | Comparação categórica e rankings de negócio. |
+| `GraficoPizza` | Proporções e distribuições (máximo de 5 fatias). |
+| `ModalCadastro` | Modal in-place para cadastros rápidos (< 6 campos). |
+| `DrawerDetalhes` | Painel lateral deslizante para inspeção profunda de registros. |
+| `SeletorEntidade` | Combobox pesquisável para clientes, produtos e categorias. |
+| `CadastroContextual` | Seletor com `[+ Cadastrar novo...]`, modal in-place e auto-seleção. |
+| `EstadoVazio` | Tratamento amigável para ausência de dados com botão de ação. |
+| `EstadoErro` | Alerta contextual em 3 partes (*o que / por que / como resolver*). |
+| `EstadoCarregamento` | Skeleton Loaders proporcionais ao layout final. |
+| `ConfirmacaoExclusao` | Alert Dialog para confirmação de ações destrutivas irreversíveis. |
+| `MenuAcoes` | Dropdown contextual `[⋮]` para ações de linha sem poluição visual. |
+| `IndicadorStatus` | Badges com variantes semânticas (`sucesso`, `aviso`, `erro`, `neutro`). |
+| `ValorSensivel` | Mascaramento de dados e finanças (`R$ ••••••••`) com botão `Mostrar`. |
+
+---
+
+## 3. Regra de Seleção e Reutilização de Componentes
+
 
 Ao conceber qualquer elemento visual, siga estritamente a sequência:
 

@@ -60,23 +60,25 @@ A IA deve escolher o container adequado para evitar fragmentação excessiva da 
 
 ---
 
-## 4. Fluxo Mental Obrigatório da IA Antes de Escrever React
+## 4. Fluxo Mental Obrigatório da IA Antes de Criar Nova Tela
 
-Antes de criar qualquer `.tsx`, a IA deve executar mentalmente o seguinte checklist de 16 passos:
+Antes de criar qualquer tela `.tsx`, a IA deve executar estruturadamente os seguintes **17 passos**:
 
-1. **Entender o objetivo de negócio**: Qual dor do usuário esta tela resolve?
-2. **Identificar Módulo**: A qual domínio de negócio a funcionalidade pertence?
-3. **Identificar Aba & Subaba**: Onde a tela se encaixa na navegação referencial?
-4. **Identificar o Fluxo Principal**: Qual a jornada ideal do operador?
-5. **Identificar Permissões**: Quais papéis podem visualizar, criar, editar, excluir ou exportar?
-6. **Procurar Componentes Existentes**: Consultar `components/ui/`, `components/forms/`, `components/tables/`.
-7. **Definir Estados da Interface**: Cobrir os 9 estados (Default, Loading, Success, Empty, Error, Disabled, Readonly, Denied, Offline).
-8. **Definir Responsividade**: Como se comporta em Mobile (Cards/Bottom Sheets), Tablet e Desktop?
-9. **Definir Ação Primária**: Destacar o botão principal no Page Header; ações secundárias em `[⋮]`.
-10. **Definir Feedback**: Toasts para sucesso, Alertas inline com 3 partes para erros.
-11. **Definir Proteção de Dados**: Mascarar valores sensíveis (`R$ ••••••••`) com botão `Mostrar`.
-12. **Definir Dados Necessários**: DTOs estritos, paginação obrigatória e sem mocks aleatórios em produção.
-13. **Implementar em Arquivos Coesos**: Manter arquivos < 300 linhas (máx absoluto 500).
-14. **Validar Visualmente**: Respiro, contraste, ausência de elementos decorativos inúteis.
-15. **Validar Acessibilidade**: WCAG 2.1 AA, teclado 100%, foco visível e ARIA labels.
-16. **Validar Performance**: Debounce de 300ms, sem re-renders inúteis e com Skeletons.
+1. **Entender o objetivo da tela**: Qual a necessidade e o problema de negócio que a tela resolve?
+2. **Identificar módulo**: A qual módulo/domínio de negócio a tela pertence?
+3. **Identificar aba**: Qual a aba principal dentro do módulo?
+4. **Identificar subaba**: Existe necessidade de subaba ou visão interna?
+5. **Identificar fluxo principal**: Qual é o caminho feliz operacional do usuário?
+6. **Identificar permissões**: Quais permissões granulares de UI controlam a visibilidade e edição?
+7. **Procurar componentes existentes**: Inspecionar shadcn/ui e componentes da Foundation.
+8. **Definir estados da interface**: Cobrir Default, Loading (Skeleton), Success, Empty, Error, Disabled, Readonly, Permissão Negada e Offline.
+9. **Definir responsividade**: Como a tela se adapta em Mobile (Cards/Bottom Sheets), Tablet e Desktop?
+10. **Definir ações principais**: Destacar a ação primária no Page Header e agrupar secundárias em `[⋮]`.
+11. **Definir feedback**: Toasts para sucesso efêmero, Alertas em 3 partes para erros.
+12. **Definir dados necessários**: Definir schemas Zod, DTOs e tipagem TypeScript sem dados falsos em produção.
+13. **Implementar**: Escrever código coeso, tipado, com limite < 300 linhas por arquivo (máx 500).
+14. **Validar visualmente**: Conferir hierarquia, respiro, ausência de poluição e alinhamento de Design Tokens.
+15. **Validar acessibilidade**: Navegação 100% por teclado, foco visível, contraste e ARIA labels.
+16. **Validar performance**: Debounce de 300ms, sem re-renders desnecessários e com carregamento progressivo.
+17. **Validar reutilização**: Garantir zero duplicação visual ou funcional no ecossistema.
+
