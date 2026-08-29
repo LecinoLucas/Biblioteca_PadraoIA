@@ -1,8 +1,10 @@
 # Lucas Engineering Standard — Instruções para Claude Code
 
-Este repositório define o **Lucas Engineering Standard (LES) — v1.5.0**, o padrão corporativo unificado de:
+Este repositório define o **Lucas Engineering Standard (LES) — v2.1.0**, o padrão corporativo unificado de:
 1. **Engineering Standard**: Arquitetura Modular Monolith, backend, banco de dados, governança e CLI oficial (`@lecinolucas/les`).
-2. **Frontend & UX 2.0 Standard**: Pensar como um Product Designer antes de escrever React (App Shell, Design Tokens, 12 princípios de UX, 9 estados de tela e acessibilidade).
+2. **LES Frontend Foundation & UX**: Fundação executável de frontend, Design System, App Shell, componentes reutilizáveis, templates executáveis e 9 estados de tela.
+
+
 
 ---
 

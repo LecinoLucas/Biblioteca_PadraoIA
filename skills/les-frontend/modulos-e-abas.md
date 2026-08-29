@@ -1,36 +1,38 @@
 # Diretrizes de Organização de Módulos e Abas
 
-> **Padrão**: Lucas Engineering Standard (LES) — Frontend
+> **Padrão**: Lucas Engineering Standard (LES) — Frontend & UX 2.0
 
 ---
 
-## 1. Agrupamento Coeso por Domínio de Negócio
+## 1. Arquitetura de Navegação de Referência
 
-Cada módulo empresarial deve concentrar todas as funcionalidades relacionadas ao seu domínio, organizadas em abas semânticas:
+Cada módulo empresarial organiza suas funcionalidades em uma hierarquia visual coesa:
 
-### Exemplo: Módulo Financeiro
 ```text
-Módulo Financeiro
-├── [Aba: Recebimentos]
-│   ├── Visão Geral de Receitas
-│   ├── Faturas Emitidas
-│   └── Cobranças Pendentes
-├── [Aba: Pagamentos]
-│   ├── Contas a Pagar
-│   ├── Comprovantes
-│   └── Fornecedores
-├── [Aba: Conciliação]
-│   ├── Extratos Importados (OFX/Open Finance)
-│   ├── Conciliação Automática
-│   └── Divergências
-└── [Aba: Relatórios]
-    ├── DRE Gerencial
-    └── Fluxo de Caixa Projetado
+Módulo
+ ├── Visão geral
+ ├── Cadastros
+ ├── Operações
+ ├── Relatórios
+ └── Configurações
+      ├── Geral
+      ├── Permissões
+      ├── Integrações
+      └── Preferências
 ```
 
+> **Atenção**: Esta estrutura é uma **referência recomendada e não uma obrigação rígida**. A IA e o engenheiro devem analisar o domínio real da aplicação antes de criar abas e seções.
+
 ---
 
-## 2. Persistência de Estado na URL
+## 2. Princípios de Hierarquia e Profundidade
 
-- Toda navegação de abas deve sincronizar seu estado com a URL (ex: `/financeiro/conciliacao?subaba=divergencias`).
-- Isso permite que o usuário copie e compartilhe o link direto para a tela exata ou atualize a página sem perder o contexto.
+1. **Evitar Excesso de Níveis**: Não sobrecarregue a interface com múltiplos subníveis complexos.
+2. **Profundidade Máxima Recomendada**:
+   ```text
+   Módulo (Sidebar) ➔ Aba (Topo) ➔ Subaba (Pills/Tabs Secundárias)
+   ```
+   Utilizar o terceiro nível apenas quando estritamente necessário. Se uma tela exigir mais que 3 níveis, reavalie a arquitetura do domínio ou utilize Drawers laterais para detalhes.
+3. **Persistência de Estado na URL**: Toda navegação de abas deve sincronizar seu estado com query params (ex: `/financeiro?aba=operacoes&subaba=divergencias`), permitindo compartilhamento de links diretos e retenção de contexto no refresh.
+4. **Primeira Aba Padrão**: A tela de maior frequência operacional deve ser sempre a aba padrão selecionada ao acessar o módulo.
+

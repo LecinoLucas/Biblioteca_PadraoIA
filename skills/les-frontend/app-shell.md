@@ -46,3 +46,14 @@ O App Shell é a casca unificada que envolve toda a experiência da aplicação,
 - **Título**: Substantivo objetivo do recurso (`Faturas de Clientes`).
 - **Descrição**: Frase curta explicativa sobre a finalidade da tela.
 - **Ação Principal**: Botão de destaque alinhado à direita (`[+ Nova Fatura]`).
+
+---
+
+## 3. Flexibilidade e Adaptação ao Domínio
+
+> **Regra de Ouro**: **Não obrigue componentes que não façam sentido para determinado sistema.**
+
+- **Sistemas Single-Tenant**: Omita o seletor de empresa/filial do Header.
+- **Aplicações sem Eventos em Tempo Real**: Omita o sino de notificações para não poluir o Header com dados vazios.
+- **Navegação Responsiva**: No Mobile (< 640px), o Header condensa ferramentas e a Sidebar torna-se um Sheet inferior/lateral disparado por ícone hambúrguer.
+

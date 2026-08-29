@@ -1,6 +1,6 @@
 # AGENTS.md — Contrato Normativo do Lucas Engineering Standard (LES)
 
-> **Versão do LES**: 1.5.0  
+> **Versão do LES**: 2.1.0  
 > **Lema Central**: "Design for evolution, not for imaginary scale."  
 > **Status**: Documento Normativo e Fonte Canônica de Verdade
 
@@ -15,18 +15,20 @@ Este documento é o contrato mestre para desenvolvedores e agentes de IA (Claude
 
 ---
 
-## 2. Frontend & UX 2.0 Standard (LES Frontend)
-Toda interface de usuário deve seguir o [`skills/les-frontend/SKILL.md`](./skills/les-frontend/SKILL.md):
-- **Fluxo Obrigatório**: Pensar como um Product Designer antes de escrever React. Responder às 11 perguntas de UX.
-- **Regra de Ouro**: *Não criar interface apenas para preencher espaço.*
-- **Reutilização**: Reutilizar componentes do Design System (`components/ui/` com shadcn/ui e Tailwind).
+## 2. LES Frontend Foundation & UX Standard
+Toda interface de usuário deve seguir o [`docs/frontend.md`](./docs/frontend.md) e [`skills/les-frontend/SKILL.md`](./skills/les-frontend/SKILL.md):
+- **Princípio Central**: *Novo Projeto = Aplicar a Fundação LES + Adaptar Identidade Visual + Implementar Regras de Negócio.*
+- **Regra de Ouro**: *A interface deve mostrar somente o que ajuda o usuário a executar a tarefa atual.*
+- **Hierarquia de Componentes**: Biblioteca existente (shadcn/ui) > Componente reutilizável > Composição > Componente de domínio > CSS custom.
 - **Design Tokens**: Estilização estrita via variáveis CSS semânticas (`--primary`, `--muted`, `--card`, `--destructive`). Zero classes com valores arbitrários.
-- **Os 9 Estados Obrigatórios**: Tratar Default, Loading (Skeleton), Success, Empty State, Error, Disabled, Readonly, Permission Denied e Offline/Unavailable.
-- **Cadastro Contextual**: Seletores de entidades oferecem `[+ Cadastrar novo...]` com modal in-place e seleção automática após salvar sem perder dados já digitados.
-- **Valores Sensíveis**: Saldos financeiros e documentos mascarados por padrão (`R$ ••••••`) com botão `Mostrar`.
+- **Os 9 Estados Obrigatórios**: Tratar Default, Loading (Skeleton), Success, Empty State, Error, Disabled, Readonly, Permission Denied e Offline.
+- **Cadastro Contextual**: Seletores de entidades oferecem `[+ Cadastrar novo...]` com modal in-place e seleção automática sem perda de dados.
+- **Valores Sensíveis**: Saldos financeiros e documentos mascarados por padrão (`R$ ••••••••`) com botão `Mostrar`.
 - **Ações Contextuais**: Ações em tabelas agrupadas no menu `[⋮]`.
-- **Matriz de Superfície**: Modal (ações curtas < 6 campos), Drawer lateral (detalhes/filtros), Página (fluxos longos/wizards).
+- **Matriz de Superfície**: Modal (ações curtas < 6 campos), Drawer lateral (detalhes/filtros), Página (fluxos longos/wizards/configurações).
 - **Responsividade Real**: Mobile com Bottom Sheets e tabelas convertidas em Cards verticais.
+- **Templates Executáveis**: Reutilizar templates de `templates/frontend/` (AppShell, DataTable, SelectContextual, MaskedValue, KpiCard).
+
 
 ---
 

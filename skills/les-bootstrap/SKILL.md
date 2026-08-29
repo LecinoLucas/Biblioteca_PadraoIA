@@ -126,7 +126,12 @@ O `AGENTS.md` do projeto deve ser conciso, direto e cobrir exatamente as seçõe
 ## Autorização
 [Permissões no formato modulo.recurso.acao, deny-by-default no backend]
 
+## LES Frontend Foundation & UX
+[Fundação executável reutilizável, Design System semântico, App Shell flexível, 11 perguntas de UX, cadastro contextual in-place, dados sensíveis mascarados, templates de templates/frontend/, 9 estados de tela]
+
+
 ## Governança
+
 [Conventional commits, branches, ADRs para decisões relevantes]
 
 ## Configuração

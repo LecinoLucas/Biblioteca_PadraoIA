@@ -19,10 +19,12 @@ Ao receber a solicitação de uma nova funcionalidade, execute a seguinte análi
 4. **Governança e Permissões**:
    - Crie as novas permissões no formato `modulo.recurso.acao`.
    - Adicione o registro na trilha de auditoria para ações mutáveis.
-5. **Camada de Frontend**:
-   - Reutilize componentes visuais existentes do design system.
-   - Trate obrigatoriamente os 6 estados: Loading, Error, Empty, Success, Disabled, Default.
+5. **Camada de Frontend & UX 2.0**:
+   - Responda às 11 perguntas de UX antes de codificar (pensar como Product Designer).
+   - Reutilize componentes visuais primitivos do shadcn/ui e Design Tokens.
+   - Trate obrigatoriamente os **9 estados**: Default, Loading (Skeleton), Success, Empty, Error, Disabled, Readonly, Permission Denied, Offline/Unavailable.
    - Baseie decisões de tela no `codigo` do erro retornado pela API.
+
 6. **Testes Automatizados**:
    - Escreva testes unitários para o Service e testes de integração para o Controller.
 7. **Relatório**:

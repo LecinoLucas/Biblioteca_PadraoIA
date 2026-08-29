@@ -69,4 +69,34 @@ Todo elemento visual (botão, card, tabela, gráfico ou badge) DEVE possuir uma 
 | [`acessibilidade.md`](./acessibilidade.md) | Conformidade WCAG 2.1 AA, navegação completa por teclado, foco visível e ARIA labels. |
 | [`performance-frontend.md`](./performance-frontend.md) | *Medir antes de otimizar*, lazy loading, virtualização de listas e otimização de re-renders. |
 | [`arquitetura-componentes.md`](./arquitetura-componentes.md) | Organização de pastas (`components/ui`, `layout`, `formularios`, `tabelas`, `modais`, `dominio`). |
+| [`modulos-e-abas.md`](./modulos-e-abas.md) | Arquitetura de navegação referencial (`Módulo ➔ Aba ➔ Subaba`) e persistência na URL. |
+| [`configuracoes-ui.md`](./configuracoes-ui.md) | Telas de configurações globais e por módulo organizadas em abas semânticas. |
 | [`padrao-de-pagina.md`](./padrao-de-pagina.md) | Contrato visual padrão: Breadcrumb ➔ Page Header ➔ Filtros ➔ Conteúdo ➔ Paginação. |
+
+---
+
+# 🛠️ Skills Especializadas de Frontend & UI Architecture
+
+Para aprofundamento específico em cada domínio da Foundation:
+- [`skills/les-frontend-foundation`](../les-frontend-foundation/SKILL.md): Contrato mestre da arquitetura visual e fluxo mental de 16 passos.
+- [`skills/les-component-architecture`](../les-component-architecture/SKILL.md): Separação de camadas e prevenção a arquivos-deus.
+- [`skills/les-design-system`](../les-design-system/SKILL.md): Padrão de tokens semânticos, Dark Mode e espaçamentos.
+- [`skills/les-data-table`](../les-data-table/SKILL.md): Tabelas com debounce, ordenação, paginação e Mobile Cards.
+- [`skills/les-form-patterns`](../les-form-patterns/SKILL.md): React Hook Form + Zod, máscaras e feedback em 3 partes.
+- [`skills/les-modal-patterns`](../les-modal-patterns/SKILL.md): Dimensionamento de modais e cadastro contextual in-place.
+- [`skills/les-dashboard`](../les-dashboard/SKILL.md): KPIs acionáveis com drill-down e gráficos de dados reais.
+- [`skills/les-ux-review`](../les-ux-review/SKILL.md): As 7 perguntas de corte de ruído e auditoria de qualidade visual.
+
+---
+
+# 📦 Templates Executáveis da LES Frontend Foundation
+
+Para acelerar o desenvolvimento sem reinventar código, utilize os templates em `templates/frontend/`:
+- `templates/frontend/tokens-tema.css`: Variáveis CSS de Design Tokens para modo Claro e Escuro.
+- `templates/frontend/app-shell-base.tsx`: Componente AppShell corporativo com Sidebar e Header.
+- `templates/frontend/tabela-base.tsx`: Tabela com busca debounce (300ms), paginação e Mobile Cards.
+- `templates/frontend/seletor-contextual.tsx`: Seletor com cadastro *in-place* e auto-seleção.
+- `templates/frontend/valor-sensivel.tsx`: Componente para mascaramento visual (`Mostrar` / `Ocultar`).
+- `templates/frontend/kpi-card.tsx`: Card de KPI com variação comparativa e drill-down em Drawer.
+- `templates/frontend/estados-interface.tsx`: Componentes reutilizáveis para os 9 estados de tela.
+- `templates/frontend/configuracao-pagina.tsx`: Template de tela de configurações modulares.
