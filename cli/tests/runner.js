@@ -59,7 +59,8 @@ const conteudoAgents = fs.readFileSync(agentsPath, 'utf-8');
 assert(conteudoAgents.includes(`LES_VERSION`), 'AGENTS.md deve conter o campo LES_VERSION');
 assert(conteudoAgents.includes(LES_VERSAO), 'AGENTS.md deve conter o número da versão do LES');
 assert(conteudoAgents.includes('## 1. Projeto'), 'AGENTS.md deve conter a seção 1. Projeto');
-assert(conteudoAgents.includes('## 19. Definition of Done (DoD)'), 'AGENTS.md deve conter a seção 19. Definition of Done');
+assert(conteudoAgents.includes('Frontend & UX Standard'), 'AGENTS.md deve conter a seção de Frontend & UX Standard');
+assert(conteudoAgents.includes('Definition of Done'), 'AGENTS.md deve conter a seção de Definition of Done');
 console.log('  ✔ Passou!');
 
 // Teste 5: Proteção contra sobrescrita com criação de backup

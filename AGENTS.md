@@ -1,157 +1,64 @@
-# AGENTS.md — Contrato Normativo para Agentes de Inteligência Artificial
+# AGENTS.md — Contrato Normativo do Lucas Engineering Standard (LES)
 
-> **Versão**: 1.1.0  
-> **Status**: Ativo e Obrigatório  
-> **Princípio Central**: *Design for evolution, not for imaginary scale* (Projetar para evolução, não para escala imaginária).  
-> **Aplicabilidade**: Todos os agentes autônomos (Claude Code, OpenAI Codex, Antigravity, GitHub Copilot) e desenvolvedores humanos.
+> **Versão do LES**: 1.4.0  
+> **Lema Central**: "Design for evolution, not for imaginary scale."  
+> **Status**: Documento Normativo e Fonte Canônica de Verdade
 
-Este documento estabelece as **regras inegociáveis** de engenharia, arquitetura modular, escalabilidade, segurança, performance e governança para qualquer código produzido sob o **Lucas Engineering Standard (LES)**.
-
----
-
-## 1. Princípios Fundamentais e Horizontes de Arquitetura
-
-### 1.1 Horizontes de Arquitetura (H1, H2, H3)
-- **H1 (Agora)**: Implementar com simplicidade, alta coesão e rigor estrutural o que o sistema precisa hoje (Monólito Modular, banco relacional único).
-- **H2 (Crescimento)**: Preparar as fronteiras de código para acomodar crescimento sem reescrita (cache Redis, filas de workers, réplicas de leitura).
-- **H3 (Escala Massiva)**: Extração de microsserviços específicos ou particionamento de banco. **PROIBIDO implementar complexidade de H3 prematuramente no H1.**
-
-### 1.2 Regra Anti-Overengineering
-A arquitetura deve ser estritamente proporcional ao problema real.  
-Antes de adicionar: **Microsserviços, Kafka, Kubernetes, Elasticsearch, Redis avançado ou Event Buses pesados**, a IA ou desenvolvedor DEVE responder:
-1. Qual problema de negócio real é resolvido?
-2. Qual custo financeiro e operacional é adicionado?
-3. Qual complexidade de manutenção é introduzida?
-4. Por que a abordagem simples (ex: PostgreSQL indexado, monólito modular, filas simples) não é suficiente?
+Este documento é o contrato mestre para desenvolvedores e agentes de IA (Claude Code, OpenAI Codex, Antigravity, GitHub Copilot). Toda decisão de código, arquitetura, segurança e frontend deve obedecer a estas diretrizes.
 
 ---
 
-## 2. Código e Linguagem
-
-### 2.1 Idioma das Regras de Negócio
-- **Código de negócio DEVE utilizar Português**:
-  - Nomes de classes, métodos, funções, variáveis, interfaces, tipos, enums e tabelas de negócio devem ser escritos em português claro e idiomático (`CriarFaturaServico`, `obterPorIdentificador`, `statusPagamento`, `CalcularDesconto`).
-- **Termos Tecnológicos Universais**:
-  - Frameworks, bibliotecas, protocolos (`HTTP`, `JWT`, `REST`, `OAuth`) e palavras-chave da linguagem (`class`, `async`, `await`, `interface`) mantêm sua grafia original.
-
-### 2.2 Limites de Tamanho e Coesão
-- Cada arquivo deve ter responsabilidade única.
-- *Recomendação*: Abaixo de **300 linhas**.
-- *Limite Máximo*: **500 linhas**. Arquivos acima deste limite devem ser divididos em submódulos coesos antes de novas alterações.
+## 1. Princípios Gerais de Engenharia
+1. **Modular Monolith First**: Monólito modular como padrão (Horizonte H1). Proibido adotar complexidades de H3 (microservices prematuros) sem evidência de métricas de produção.
+2. **Código em Português para Regras de Domínio**: Entidades (`Fatura`, `Paciente`, `Usuario`), métodos (`calcularTotal()`), tabelas (`deletado_em`) em português claro. Termos técnicos universais (`React`, `JWT`, `PostgreSQL`, `HTTP`) preservados.
+3. **Limite de Arquivos**: Máximo 300 linhas por arquivo (máx absoluto 500).
 
 ---
 
-## 3. Arquitetura Modular Monolith
-
-**O Monólito Modular é a arquitetura padrão para novos sistemas.**
-
-```text
-backend/
-├── modulos/
-│   ├── faturamento/
-│   │   ├── controlador/    # HTTP e DTOs
-│   │   ├── aplicacao/      # Casos de uso e transações
-│   │   ├── dominio/        # Entidades puras e regras
-│   │   ├── repositorio/    # Acesso a banco isolado
-│   │   ├── dto/            # Schemas tipados
-│   │   ├── eventos/        # Produtores/Consumidores de eventos
-│   │   └── index.ts        # Contrato público exportado
-│   └── usuarios/
-├── compartilhado/          # Utilitários puros e middlewares globais
-├── infraestrutura/         # Conexões de banco, cache, mensageria
-└── configuracao/           # Settings e variáveis tipadas
-```
-
-### 3.1 Regras Rígidas de Fronteiras entre Módulos
-- ❌ **PROIBIDO**: Módulos acessarem tabelas, repositórios, entidades internas ou serviços privados de outros módulos.
-- ❌ **PROIBIDO**: Fazer `JOIN` SQL direto entre tabelas de módulos distintos.
-- ✅ **PERMITIDO**: Comunicação exclusiva via **Contratos Públicos** (`index.ts`), interfaces exportadas ou **Eventos de Integração**.
-
-### 3.2 Caminho de Extração para Microservices
-A extração de um módulo para serviço independente só é permitida mediante justificativa comprovada:
-- Escala independente comprovada por métricas de CPU/memória.
-- Isolamento de falhas críticas ou requisitos de tecnologia/deploy independentes.
+## 2. Frontend & UX Standard (LES Frontend)
+Toda interface de usuário deve seguir estritamente o [`skills/les-frontend/SKILL.md`](./skills/les-frontend/SKILL.md):
+- **Reutilização**: Proibido duplicar componentes primitivos. Reutilizar componentes do Design System (`@/components/ui` com shadcn/ui e Tailwind).
+- **Design Tokens**: Estilização estrita via variáveis CSS semânticas (`--primary`, `--muted`, `--card`, `--destructive`). Zero valores arbitrários.
+- **Os 8 Estados Obrigatórios**: Toda tela/tabela trata Default, Loading (Skeleton), Success, Empty State, Error, Disabled, Readonly e Permission Denied.
+- **Cadastro Contextual**: Seletores de entidades oferecem `[+ Cadastrar novo...]` com modal in-place e seleção automática após salvar.
+- **Valores Sensíveis**: Saldos financeiros e documentos mascarados por padrão (`R$ ••••••`) com botão `Mostrar`.
+- **Ações Contextuais**: Ações em tabelas agrupadas no menu `[⋮]`.
+- **Validação de Formulários**: React Hook Form + Zod com mensagens explicativas em 3 partes (*o que / por que / como resolver*).
+- **Responsividade Real**: Mobile com Bottom Sheets e tabelas convertidas em Cards verticais.
 
 ---
 
-## 4. Arquitetura Orientada a Eventos (EDA)
-
-- **Eventos de Domínio**: Fatos internos ao módulo (`ItemAdicionado`).
-- **Eventos de Integração**: Fatos compartilhados entre módulos (`PagamentoCriado`, `UsuarioCriado`, `CurriculoAnalisado`).
-- **Consumidores Idempotentes**: Todo consumidor de evento DEVE ser idempotente (suporte a entrega at-least-once).
-- **Resiliência em Filas**: Retry com Exponential Backoff e Dead-Letter Queue (DLQ) para mensagens com falha persistente.
+## 3. Backend e Fronteiras Modulares
+- Módulos em `src/modulos/<modulo>/` com contratos públicos exportados exclusivamente em `index.ts`.
+- Módulos NUNCA acessam banco ou repositórios internos de outros módulos.
+- Respostas de erro padronizadas no contrato canônico (`sucesso: false`, `codigo`, `mensagem`, `detalhes`, `correlationId`).
 
 ---
 
-## 5. Idempotência e Controle de Concorrência
-
-- **Idempotência Obrigatória**: Operações financeiras, pagamentos, emissão de NF-e, webhooks recebidos e jobs de fila DEVEM exigir o cabeçalho `Idempotency-Key` e persistir a chave com TTL.
-- **Bloqueio Otimista (Optimistic Locking)**: Padrão recomendado usando coluna `versao` ou `atualizado_em` para prevenir race conditions.
-- **Bloqueio Pessimista (Pessimistic Locking)**: Usar `SELECT FOR UPDATE` apenas para operações financeiras críticas com risco imediato de inconsistência.
-
----
-
-## 6. Multi-Tenant, Multiempresa e Multifilial
-
-- **SaaS Multi-Tenant**: Shared DB / Shared Schema com coluna `tenant_id` como padrão H1/H2. Todas as queries devem conter o filtro de tenant extraído do token autenticado.
-- **Hierarquia Empresarial**: Suporte conceitual a `Usuário -> Empresa -> Filial -> Módulo -> Recurso -> Ação`.
-- **Validação no Backend**: O backend é a autoridade exclusiva para validar o escopo da organização/empresa ativa.
+## 4. Banco de Dados e Migrations
+- PostgreSQL relacional por padrão. Integridade referencial com Foreign Keys explícitas.
+- Soft delete padronizado (`deletado_em`, `deletado_por`) com índices parciais `WHERE deletado_em IS NULL`.
+- Zero-Downtime Migrations (*Expand & Contract*) em produção.
 
 ---
 
-## 7. IA como Provider Agnóstico
-
-- **Proibição de Acoplamento**: NUNCA instancie SDKs de IA diretamente dentro de regras de negócio.
-- **Interface Provider**: Utilizar interface `ProvedorIA` desacoplada com adapters para Gemini, Claude e OpenAI.
-- **Fallback e FinOps**: Fallback automático em erros 5xx/timeouts e rastreamento de tokens/custos por requisição.
-- **Parâmetros Configuráveis**: Modelo principal, fallback, temperatura, max tokens, timeout e custo máximo devem ser parametrizáveis.
-
----
-
-## 8. Escalabilidade Horizontal e Resiliência
-
-- **Aplicações Stateless**: Proibido manter sessões, arquivos temporários de upload ou locks em memória local do processo.
-- **Cache-Aside com TTL Obrigatório**: Toda chave de cache deve possuir expiração e ser invalidada no momento da mutação.
-- **Resiliência**:
-  - Timeouts rígidos em 100% das chamadas externas (conexão <= 2s, leitura <= 5s).
-  - Retry com **Exponential Backoff e Jitter** (máx 3 tentativas).
-  - **Circuit Breaker** após 5 falhas consecutivas.
-  - **Bulkhead** para isolamento de recursos.
+## 5. Segurança e Autenticação
+- Princípios *Deny-by-Default* e Menor Privilégio.
+- JWT Access Token curto (<= 15 min) + Refresh Token rotativo em cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
+- Hashing com Argon2id ou bcrypt (fator >= 12).
+- Zero secrets no código.
 
 ---
 
-## 9. Banco de Dados e Zero-Downtime Migrations
-
-- Migrations versionadas obrigatórias (up e down).
-- Padrão **Expand & Contract** para mudanças estruturais em produção sem downtime.
-- Paginação obrigatória por cursor ou offset limitado; proibição de N+1 queries.
-- Soft delete padronizado com `deletado_em`, `deletado_por` e índices parciais `WHERE deletado_em IS NULL`.
-
----
-
-## 10. Frontend, Estados e Acessibilidade
-
-- Stack: React + TypeScript (`strict: true`) + Tailwind CSS + shadcn/ui.
-- Tratamento obrigatório dos **6 Estados**: Loading, Error, Empty, Success, Disabled, Default.
-- Decisões de erro no frontend tomadas pelo `codigo` canônico da API, nunca comparando strings de mensagem.
-- Acessibilidade WCAG 2.1 AA e responsividade completa (Mobile, Tablet, Desktop).
-
----
-
-## 11. Observabilidade e Níveis de Serviço
-
-- Logs estruturados em JSON com `correlationId` e `requestId`.
-- Endpoints de saúde: `/health/liveness` e `/health/readiness`.
-- Métricas RED e USE compatíveis com Prometheus e Grafana.
-- Rastreamento distribuído via OpenTelemetry (spans).
-- Definição de SLI, SLO e SLA monitorados.
-
----
-
-## 12. Governança, FinOps e Definition of Done (DoD)
-
-- **FinOps**: Métricas e rastreabilidade de custos de IA, cloud e APIs.
-- **Feature Flags**: Rollout gradual (Canary) e remoção periódica de flags obsoletas.
-- **Disaster Recovery**: RPO, RTO e testes regulares automatizados de restore.
-- **Architecture Decision Records (ADRs)**: Mudanças arquiteturais registradas em `docs/decisoes/`.
-- **Definition of Done (DoD)**: Avaliação obrigatória de requisitos, arquitetura, banco, segurança, autorização, auditoria, configurações, erros, testes, performance, a11y, observabilidade e CI antes de considerar qualquer feature concluída.
+## 6. Definition of Done (DoD)
+Toda feature só é concluída após validar:
+- [ ] Requisito de negócio atendido
+- [ ] Separação de camadas respeitada e arquivos < 500 linhas
+- [ ] Migrations reversíveis criadas
+- [ ] Segurança e autorização no backend
+- [ ] UX e Design System validados com os 8 estados tratados
+- [ ] Contrato canônico de erro aplicado
+- [ ] Testes unitários/integração verdes
+- [ ] Performance (sem N+1, com paginação e debounce)
+- [ ] Observabilidade e logs com correlationId
+- [ ] Build e CI aprovados
