@@ -1,17 +1,14 @@
 {
   "name": "@lecinolucas/les",
   "version": "2.2.0",
-
-
   "description": "CLI Oficial do Lucas Engineering Standard (LES) — Padrão de Engenharia e Bootstrap Skill para desenvolvimento assistido por IA",
-
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "bin": {
-    "les": "dist/index.js",
-    "@lecinolucas/les": "dist/index.js"
+    "les": "./dist/index.js"
   },
+
   "files": [
     "dist",
     "README.md",
@@ -40,7 +37,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LecinoLucas/LecinoLucas-engineering-standard.git",
+    "url": "git+https://github.com/LecinoLucas/LecinoLucas-engineering-standard.git",
     "directory": "cli"
   },
   "bugs": {
