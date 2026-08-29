@@ -1,132 +1,180 @@
-# Lucas Engineering Standard (LES)
+# Lucas Engineering Standard (LES) — v1.1.0
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue.svg)](./CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.1.0-blue.svg)](./CHANGELOG.md)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](./LICENSE)
 [![Padrão de Agentes](https://img.shields.io/badge/AI--Ready-AGENTS.md-orange.svg)](./AGENTS.md)
+[![Arquitetura](https://img.shields.io/badge/Arquitetura-Modular%20Monolith-purple.svg)](./docs/arquitetura.md)
 
-O **Lucas Engineering Standard (LES)** é um padrão de engenharia de software reutilizável, modular e rigoroso, projetado para guiar equipes de desenvolvimento e **agentes de Inteligência Artificial autônomos (Claude Code, OpenAI Codex, Antigravity, GitHub Copilot Workspace)** na concepção, construção e manutenção de aplicações de alta qualidade.
+O **Lucas Engineering Standard (LES)** é um padrão corporativo de engenharia de software orientado à **evolução arquitetural, resiliência, segurança por padrão, alta performance, governança contínua e desenvolvimento assistido por agentes de Inteligência Artificial (Claude Code, OpenAI Codex, Antigravity, GitHub Copilot)**.
 
----
-
-## 🎯 O Problema que o LES Resolve
-
-Com o avanço dos agentes de IA no desenvolvimento de software, surgiram desafios críticos:
-- **Inconsistência Arquitetural**: IAs geram padrões diferentes a cada prompt se não forem estritamente instruídas.
-- **Overengineering Desnecessário**: Criação de camadas e abstrações excessivas que dificultam a manutenção.
-- **Vulnerabilidades de Segurança**: Falhas de autorização, falta de sanitização e vazamento de dados sensíveis.
-- **Erros Sem Padrão**: Dificuldade de tratamento no frontend devido a formatos de resposta inconsistentes.
-- **Falta de Governança e Rastreabilidade**: Ausência de logs de auditoria estruturados e controles administrativos.
-
-O LES atua como a **espinha dorsal de engenharia**, garantindo que qualquer desenvolvedor ou agente de IA produza código limpo, previsível, seguro e performático.
+> **Princípio Central**:  
+> *"Design for evolution, not for imaginary scale."*  
+> Projetar para evolução contínua, não para uma escala imaginária.
 
 ---
 
-## 🏛️ Princípios Fundamentais
+## 🏛️ Diagrama Conceitual da Arquitetura LES
 
-1. **Simplicidade e Pragmatismo**: Menos código é melhor do que código complexo. Evite abstrações pré-maturas.
-2. **Responsabilidade Única**: Arquivos concisos (< 300 linhas recomendadas, limite de 500 linhas) e foco estrito por camada.
-3. **Código de Negócio em Português**: Nomes de entidades, métodos de domínio e variáveis em português; tecnologias e bibliotecas em seus termos universais.
-4. **Segurança por Padrão (Secure by Design)**: *Deny-by-default*, autenticação robusta (Access + Refresh token revogável), autorização granular no backend e prevenção OWASP Top 10.
-5. **Performance Baseada em Evidências**: Medir antes de otimizar; paginação obrigatória, consultas indexadas e eliminação de N+1 queries.
-6. **Governança & Rastreabilidade**: Logs estruturados em JSON, `correlationId` ponta a ponta e auditoria completa de alterações relevantes.
-7. **AI-First**: Estrutura otimizada para leitura contextual por agentes autônomos de IA.
+```mermaid
+flowchart TD
+    subgraph CLIENTES ["Borda & Clientes"]
+        WEB["Frontend React / Next.js"]
+        MOBILE["Mobile App"]
+        EXT["APIs Externas / Webhooks"]
+    end
+
+    LB["Load Balancer / Ingress (HTTPS)"]
+
+    subgraph BACKEND ["Modular Monolith Backend (Stateless)"]
+        direction TB
+        MW["Middlewares Globais (Auth, CorrelationId, RateLimit, Audit)"]
+        
+        subgraph MOD_AUTH ["Módulo Autenticação"]
+            AUTH_C["Controlador"] --> AUTH_S["Serviço"] --> AUTH_R["Repositório"]
+        end
+
+        subgraph MOD_FIN ["Módulo Financeiro"]
+            FIN_C["Controlador"] --> FIN_S["Serviço"] --> FIN_R["Repositório"]
+            FIN_S -->|Idempotency-Key| IDEMP["Tabela Idempotência"]
+        end
+
+        subgraph MOD_IA ["Módulo IA (Provider-Agnostic)"]
+            IA_S["Serviço de Negócio"] --> PROV["Interface ProvedorIA"]
+            PROV -->|Fallback| ADAPT["Adapters (Gemini / Claude / OpenAI)"]
+        end
+
+        MW --> AUTH_C
+        MW --> FIN_C
+        MW --> IA_S
+        
+        FIN_S -.->|Evento: PagamentoCriado| BUS["Event Bus / Fila Interna"]
+    end
+
+    subgraph INFRA ["Infraestrutura & Serviços Anexados"]
+        PG[("PostgreSQL
+(Schemas / Tenants)")]
+        REDIS[("Redis Cache
+(Cache-Aside & Locks)")]
+        WORKERS["Workers Assíncronos
+(Processamento & DLQ)"]
+        OTEL["Observabilidade
+(OTel / Prometheus / Loki)"]
+    end
+
+    CLIENTES --> LB
+    LB --> MW
+    AUTH_R --> PG
+    FIN_R --> PG
+    FIN_S --> REDIS
+    BUS --> WORKERS
+    BACKEND -.-> OTEL
+```
 
 ---
 
-## 📂 Estrutura do Repositório
+## 🎯 Por que o LES?
+
+1. **Modular Monolith First**: Evita a complexidade prematura de dezenas de microsserviços sem abrir mão do isolamento de código e fronteiras limpas.
+2. **Horizontes de Arquitetura (H1, H2, H3)**: Foco no que é essencial hoje (H1), preparando o terreno para crescimento (H2) e extração de serviços (H3) apenas sob justificativa real.
+3. **Código de Negócio em Português**: Domínio expresso de forma clara, natural e sem traduções artificiais (`ProcessarFaturaServico`, `CalcularImposto`).
+4. **Idempotência e Concorrência Nativas**: Chaves de idempotência em rotas críticas e controle de concorrência otimista/pessimista.
+5. **IA como Provider Desacoplado**: Conectores para Gemini, Claude e OpenAI com fallback automático, parametrização dinâmica e FinOps.
+6. **Zero-Downtime Migrations**: Alterações de banco em produção através do ciclo seguro *Expand & Contract*.
+7. **Definition of Done (DoD) Completa**: 15 critérios rigorosos para garantir que nenhuma feature entre em produção sem qualidade comprovada.
+
+---
+
+## 📂 Estrutura Completa do Repositório
 
 ```text
 lucas-engineering-standard/
+├── README.md                          # Visão geral, princípios e guia de utilização
+├── LICENSE                            # Licença MIT
+├── CONTRIBUTING.md                    # Diretrizes de contribuição e SemVer
+├── CHANGELOG.md                       # Histórico de versões
+├── AGENTS.md                          # Contrato mestre normativo para agentes de IA
+├── CLAUDE.md                          # Ponto de entrada e atalhos para Claude Code
 │
-├── README.md                      # Visão geral, princípios e guia de utilização
-├── LICENSE                        # Licença MIT
-├── CONTRIBUTING.md                # Diretrizes para contribuição e governança
-├── CHANGELOG.md                   # Histórico de versões (SemVer)
-├── AGENTS.md                      # Contrato mestre normativo para agentes de IA
-├── CLAUDE.md                      # Configurações e diretrizes para Claude Code
+├── docs/                              # Manuais e Guias de Referência Técnica
+│   ├── arquitetura.md                 # Modular Monolith, fronteiras e horizontes H1/H2/H3
+│   ├── backend.md                     # Camadas modulares, contratos públicos e REST
+│   ├── frontend.md                    # React, Tailwind, shadcn/ui, a11y e 6 estados visuais
+│   ├── banco-de-dados.md              # Migrations, índices e Zero-Downtime (Expand & Contract)
+│   ├── eventos.md                     # Eventos de domínio/integração, produtores, consumidores, DLQs
+│   ├── idempotencia-e-concorrencia.md # IdempotencyKey, bloqueio otimista/pessimista e locks
+│   ├── multi-tenant-e-multiempresa.md # SaaS multi-tenant e hierarquia Usuário->Empresa->Filial
+│   ├── arquitetura-de-ia.md           # IA como Provider agnóstico, fallbacks e FinOps
+│   ├── escalabilidade-e-resiliencia.md# Stateless, Cache-Aside com TTL, Filas e Circuit Breakers
+│   ├── seguranca.md                   # OWASP Top 10, sanitização, secrets e uploads seguros
+│   ├── autenticacao.md                # Tokens de curta duração, refresh rotativo em HttpOnly e MFA
+│   ├── autorizacao.md                 # RBAC/PBAC granular no padrão modulo.recurso.acao
+│   ├── governanca.md                  # FinOps, Feature Flags, Disaster Recovery e Definition of Done
+│   ├── auditoria.md                   # Schema de auditoria estruturado e proteção de dados
+│   ├── configuracao.md                # Módulo central de configurações em abas
+│   ├── tratamento-de-erros.md         # Contrato unificado de erro com correlationId
+│   ├── testes.md                      # Pirâmide de testes (Vitest/Pytest, Playwright, k6)
+│   ├── performance.md                 # Medir antes de otimizar, paginação e eliminação de N+1
+│   ├── observabilidade.md             # OpenTelemetry, logs JSON, métricas RED/USE e SLI/SLO/SLA
+│   ├── integracoes.md                 # Resiliência de APIs externas e webhooks assinados
+│   ├── producao.md                    # 12-Factor, multi-stage Docker e planos de rollback
+│   ├── ci-cd.md                       # Pipelines de integração e entrega contínua
+│   ├── inteligencia-artificial.md     # Protocolo de atuação de 7 etapas para agentes
+│   └── decisoes/                      # Architecture Decision Records (ADRs)
+│       ├── TEMPLATE.md
+│       ├── ADR-001-modular-monolith.md
+│       ├── ADR-002-provedor-ia.md
+│       └── ADR-003-estrategia-cache.md
 │
-├── docs/                          # Manuais técnicos detalhados
-│   ├── arquitetura.md             # Camadas, limites e fluxo de dados
-│   ├── backend.md                 # Padrões REST, controllers, services, repositories
-│   ├── frontend.md                # React, TypeScript, shadcn/ui, Tailwind, acessibilidade
-│   ├── banco-de-dados.md          # Migrations, integridade, índices, soft delete
-│   ├── seguranca.md               # OWASP Top 10, sanitização, secrets e proteção
-│   ├── autenticacao.md            # Sessões, refresh token, revogação, MFA, rate limit
-│   ├── autorizacao.md             # PBAC/RBAC, menor privilégio e deny-by-default
-│   ├── governanca.md              # Rastreabilidade, conformidade e compliance
-│   ├── auditoria.md               # Schema de logs de auditoria e retenção
-│   ├── configuracao.md            # Módulo central de configurações em abas
-│   ├── tratamento-de-erros.md     # Contrato unificado de erro com correlationId
-│   ├── testes.md                  # Pirâmide de testes (Unitários, Integração, E2E, Carga)
-│   ├── performance.md             # Diretrizes de medição, cache, queries e pools
-│   ├── observabilidade.md         # Logs estruturados, métricas Prometheus, tracing
-│   ├── integracoes.md             # Resiliência, timeouts, circuit breaker, idempotência
-│   ├── producao.md                # 12-Factor, multi-stage Docker, backup, rollback
-│   ├── ci-cd.md                   # Pipelines automatizados de validação e entrega
-│   └── inteligencia-artificial.md # Diretrizes de conduta e restrições para agentes de IA
+├── skills/                            # 27 Skills especializadas para agentes de IA
+│   ├── arquitetura-modular/           # Isolamento de módulos e contratos públicos
+│   ├── escalabilidade/                # Arquitetura stateless e balanceamento de carga
+│   ├── eventos/                       # Arquitetura orientada a eventos e DLQs
+│   ├── concorrencia/                  # Race conditions, bloqueio otimista e pessimista
+│   ├── resiliencia/                   # Timeouts, retries com jitter e circuit breakers
+│   ├── multi-tenant/                  # Isolamento de dados para SaaS e empresas
+│   ├── finops/                        # Controle financeiro de IA e recursos de nuvem
+│   ├── disaster-recovery/             # Continuidade, RPO/RTO e automação de restore
+│   ├── arquitetura-de-ia/             # Providers de IA, adapters e fallbacks
+│   ├── adr/                           # Redação e governança de Architecture Decision Records
+│   ├── planejamento/                  # Decomposição de escopo e análise de impacto
+│   ├── arquitetura/                   # Desenho de módulos, camadas e contratos
+│   ├── backend/                       # Implementação de APIs, services e repositórios
+│   ├── frontend/                      # Componentização, layout responsivo e acessibilidade
+│   ├── banco-de-dados/                # Migrations versionadas, índices e constraints
+│   ├── autenticacao/                  # Login, refresh token rotativo e sessões
+│   ├── seguranca/                     # Auditoria OWASP, sanitização e proteção de borda
+│   ├── governanca/                    # Permissões e conformidade regulatória
+│   ├── testes/                        # Testes unitários e de integração
+│   ├── e2e/                           # Testes de ponta a ponta com Playwright
+│   ├── performance/                   # Otimização de queries, profiling e k6
+│   ├── integracoes/                   # Clientes HTTP resilientes e webhooks
+│   ├── docker/                        # Multi-stage Dockerfiles e compose
+│   ├── ci-cd/                         # Pipelines GitHub Actions para CI e CD
+│   ├── observabilidade/               # Instrumentação de logs, métricas e health checks
+│   ├── code-review/                   # Revisão rigorosa de código baseada no LES
+│   └── production-readiness/          # Validação final antes de releases de produção
 │
-├── skills/                        # Skills operacionais especializadas (SKILL.md)
-│   ├── planejamento/              # Decomposição de escopo e análise de impacto
-│   ├── arquitetura/               # Desenho de módulos, camadas e contratos
-│   ├── backend/                   # Implementação de APIs, services e repositórios
-│   ├── frontend/                  # Componentização, layout responsivo e acessibilidade
-│   ├── banco-de-dados/            # Criação de migrations, índices e constraints
-│   ├── autenticacao/              # Implementação de login, refresh token e sessões
-│   ├── seguranca/                 # Auditoria OWASP, sanitização e proteção de borda
-│   ├── governanca/                # Estruturação de permissões e controle administrativo
-│   ├── testes/                    # Criação de testes unitários e de integração
-│   ├── e2e/                       # Testes de ponta a ponta com Playwright
-│   ├── performance/               # Otimização de queries, profiling e k6
-│   ├── integracoes/               # Clientes HTTP resilientes e webhooks seguros
-│   ├── docker/                    # Dockerfiles multi-stage e compose de desenvolvimento
-│   ├── ci-cd/                     # Pipelines GitHub Actions para CI e CD
-│   ├── observabilidade/           # Setup de logs estruturados e health checks
-│   ├── code-review/               # Checklist rigoroso de revisão de código
-│   └── production-readiness/      # Verificação final de prontidão para deploy
+├── prompts/                           # 12 Prompts padronizados para automação
+│   ├── architecture-review.md         # Revisão de arquitetura modular e fronteiras
+│   ├── scalability-review.md          # Avaliação de escalabilidade e arquitetura stateless
+│   ├── architecture-decision.md       # Condução e redação de ADRs
+│   ├── resilience-review.md           # Auditoria de resiliência e tolerância a falhas
+│   ├── production-readiness.md        # Verificação operacional de release
+│   ├── novo-projeto.md                # Bootstrap de novo repositório
+│   ├── nova-feature.md                # Análise de impacto e implementação de feature
+│   ├── code-review.md                 # Revisão de código multidimensional
+│   ├── security-review.md             # Auditoria de vulnerabilidades e secrets
+│   ├── performance-review.md          # Identificação de gargalos e N+1
+│   ├── e2e-testing.md                 # Escrita de suítes de testes E2E
+│   └── production-check.md            # Checklist rápido de produção
 │
-├── prompts/                       # Prompts padronizados para guiar agentes
-│   ├── novo-projeto.md            # Bootstrap completo de novo repositório
-│   ├── nova-feature.md            # Análise de impacto e implementação de feature
-│   ├── code-review.md             # Análise multidimensional de código
-│   ├── security-review.md         # Varredura de vulnerabilidades e secrets
-│   ├── performance-review.md      # Identificação de gargalos e N+1
-│   ├── e2e-testing.md             # Escrita de suítes de testes de ponta a ponta
-│   └── production-check.md        # Validação de produção antes de release
-│
-└── templates/                     # Modelos prontos para acelerar novos projetos
-    ├── projeto/                   # .editorconfig, .gitignore, env.example, README
-    ├── backend/                   # DTOs, Controllers, Services e Repositórios base
-    ├── frontend/                  # Componente base com estados e acessibilidade
-    ├── docker/                    # Dockerfiles multi-stage para Node e Python
-    └── ci/                        # Workflows de CI/CD para GitHub Actions
+└── templates/                         # Modelos prontos de infraestrutura e código
+    ├── projeto/                       # .editorconfig, .gitignore, README, env.example
+    ├── backend/                       # DTOs, Repositórios, Services e Contrato de Erro
+    ├── frontend/                      # Componentes base, estados visuais e layout
+    ├── docker/                        # Dockerfiles multi-stage (Node/Python) e compose
+    └── ci/                            # Pipelines de CI/CD para GitHub Actions
 ```
-
----
-
-## 🚀 Como Utilizar em Novos Projetos
-
-### 1. Inicializando um Projeto com o LES
-Ao iniciar um novo projeto, copie a estrutura base e aponte para o LES:
-1. Copie os arquivos de `templates/projeto/` para a raiz do seu novo projeto.
-2. Adicione o arquivo `AGENTS.md` na raiz do novo projeto (ou crie um link para este padrão).
-3. Utilize o prompt [`prompts/novo-projeto.md`](./prompts/novo-projeto.md) com seu agente de IA para desenhar o escopo inicial.
-
----
-
-## 🤖 Como Utilizar com Agentes de IA
-
-### Com Claude Code
-O Claude Code lê automaticamente o arquivo [`CLAUDE.md`](./CLAUDE.md) e [`AGENTS.md`](./AGENTS.md) presentes na raiz do projeto.
-Para executar tarefas específicas, instrua o Claude a carregar as skills correspondentes:
-```bash
-claude "Execute o planejamento da feature de faturamento seguindo skills/planejamento/SKILL.md e prompts/nova-feature.md"
-```
-
-### Com OpenAI Codex / GitHub Copilot
-Forneça o arquivo `AGENTS.md` como contexto de sistema ou instrução primária de workspace. Em chats interativos, use os arquivos da pasta `prompts/` como mensagens de inicialização.
-
-### Com Antigravity / Gemini
-O Antigravity consome nativamente os arquivos `AGENTS.md` e as pastas em `skills/` para orquestrar subagentes especializados em cada fase do ciclo de desenvolvimento.
 
 ---
 

@@ -1,57 +1,43 @@
-# Diretrizes de Observabilidade
+# Diretrizes de Observabilidade, Telemetria e Confiabilidade
 
 > **Padrão**: Lucas Engineering Standard (LES)  
-> **Versão**: 1.0.0
+> **Versão**: 1.1.0
 
 ---
 
-## 1. Os Três Pilares da Observabilidade
+## 1. Arquitetura de Observabilidade
 
 ```text
- ┌────────────────────────────────────────────────────────┐
- │                    OBSERVABILIDADE                     │
- ├───────────────────┬────────────────────┬───────────────┤
- │ 1. LOGS           │ 2. MÉTRICAS        │ 3. TRACES     │
- │ JSON Estruturado  │ Prometheus (RED)   │ OpenTelemetry │
- │ CorrelationId     │ Grafana Dashboards │ Jaeger / APM  │
- └───────────────────┴────────────────────┴───────────────┘
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │                      TELEMETRIA UNIFICADA                              │
+ ├───────────────────┬────────────────────────────┬───────────────────────┤
+ │ 1. LOGS (Loki)    │ 2. MÉTRICAS (Prometheus)   │ 3. TRACES (OTel)      │
+ │ JSON Estruturado  │ RED (Rate, Errors, Dur.)   │ Spans distribuídos    │
+ │ CorrelationId     │ USE (Util., Sat., Errors)  │ Rastreamento de I/O   │
+ └───────────────────┴────────────────────────────┴───────────────────────┘
 ```
 
 ---
 
-## 2. Padrão de Logs Estruturados
+## 2. Rastreabilidade com `correlationId` e `requestId`
 
-Todos os logs da aplicação DEVEM ser emitidos no formato JSON com os campos:
-
-```json
-{
-  "timestamp": "2026-08-29T15:35:00.123Z",
-  "level": "INFO",
-  "servico": "servico-faturamento",
-  "ambiente": "producao",
-  "correlationId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
-  "mensagem": "Fatura processada com sucesso.",
-  "contexto": {
-    "faturaId": "fat_789012",
-    "valor": 1500.00,
-    "tempoProcessamentoMs": 45
-  }
-}
-```
+- `requestId`: Identificador exclusivo daquela requisição HTTP individual.
+- `correlationId`: Identificador que acompanha o fluxo de ponta a ponta entre múltiplos módulos, filas e integrações.
+- Ambos devem ser injetados nos logs e cabeçalhos de resposta HTTP (`X-Correlation-Id`, `X-Request-Id`).
 
 ---
 
-## 3. Endpoints de Health Check
+## 3. Níveis de Serviço: SLI, SLO e SLA
 
-Toda aplicação backend DEVE expor:
-- `GET /health/liveness`: Retorna `200 OK` se o processo estiver rodando (usado pelo orquestrador para saber se precisa reiniciar o container).
-- `GET /health/readiness`: Retorna `200 OK` apenas se o banco de dados, cache e filas estiverem conectados e prontos para receber tráfego.
+| Conceito | Definição | Exemplo Prático |
+| :--- | :--- | :--- |
+| **SLI (Indicador)** | A métrica real medida pelo sistema. | % de requisições respondidas em < 300ms. |
+| **SLO (Objetivo Interno)** | A meta de engenharia para manter a qualidade. | 99,5% das requisições com status 2xx/3xx e latência p95 < 300ms. |
+| **SLA (Acordo Contratual)** | O compromisso legal e financeiro com o cliente. | 99,0% de disponibilidade mensal da API. |
 
 ---
 
-## 4. Métricas RED (Rate, Errors, Duration)
+## 4. Health Checks Granulares
 
-Monitorar para todos os endpoints HTTP:
-- **Rate**: Quantidade de requisições por segundo.
-- **Errors**: Quantidade de requisições retornando status 5xx e 4xx por segundo.
-- **Duration**: Tempo de resposta em percentis (p50, p95, p99).
+- `GET /health/liveness`: Verifica se o runtime da aplicação está ativo.
+- `GET /health/readiness`: Verifica conexões ativas com PostgreSQL, Redis e mensageria.

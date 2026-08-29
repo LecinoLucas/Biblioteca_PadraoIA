@@ -1,34 +1,50 @@
-# Diretrizes de Governança de Engenharia
+# Diretrizes de Governança, FinOps, Feature Flags e Confiabilidade
 
 > **Padrão**: Lucas Engineering Standard (LES)  
-> **Versão**: 1.0.0
+> **Versão**: 1.1.0
 
 ---
 
-## 1. Objetivos da Governança
+## 1. FinOps — Engenharia Financeira e Controle de Custos
 
-A governança no LES assegura que os sistemas evoluam com estabilidade, conformidade regulatória (LGPD/GDPR), rastreabilidade técnica e controle sobre dependências e débitos técnicos.
-
----
-
-## 2. Rastreabilidade e Decisões Técnicas
-
-- **Architecture Decision Records (ADRs)**: Devem ser criados na pasta `docs/adrs/` para qualquer mudança estrutural relevante.
-- **Commits Convencionais (Conventional Commits)**: O histórico de commits deve ser semântico (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`).
-- **Revisão de Código Obrigatória**: Nenhum código entra na branch principal sem aprovação em Pull Request e validação automática de CI.
+Sistemas modernos devem monitorar seus custos operacionais como métricas de engenharia:
+- **IA FinOps**: Log de consumo de tokens, modelo utilizado e custo estimado por tenant.
+- **Armazenamento e Cloud**: Definir políticas de ciclo de vida de objetos (S3 Lifecycle) para arquivar arquivos antigos em cold storage.
 
 ---
 
-## 3. Gestão de Dependências e Segurança de Terceiros
+## 2. Feature Flags e Lançamento Gradual
 
-- **Auditoria de Vulnerabilidades no CI**: Executar ferramentas de SAST e SCA (ex: `npm audit`, `pip-audit`, Trivy, Snyk) a cada build.
-- **Travamento de Versões**: Utilizar arquivos de lockfile (`package-lock.json`, `poetry.lock`, `requirements.txt` com hashes) commitados no repositório.
-- **Política de Atualização**: Revisar e atualizar dependências regularmente para evitar obsolescência técnica.
+- Utilizar feature flags para desacoplar deploy de release de negócio.
+- Suporte a ativação por percentual de usuários (Canary) ou segmentação por empresa.
+- **Ciclo de Vida Limpo**: Proibido acumular feature flags mortas. Remover do código após 100% de rollout estabilizado.
 
 ---
 
-## 4. Conformidade e Privacidade de Dados (LGPD/GDPR)
+## 3. Disaster Recovery e Plano de Contingência
 
-- **Consentimento e Finalidade**: Dados pessoais devem ser coletados estritamente para a finalidade comunicada ao titular.
-- **Direito ao Esquecimento e Anonimização**: O sistema deve prever rotinas para exclusão definitiva ou anonimização de dados de titulares quando solicitado.
-- **Minimização de Dados**: Coletar apenas os dados estritamente necessários para a operação.
+- **RPO (Recovery Point Objective)**: Tempo máximo tolerável de perda de dados (ex: máx 5 minutos via WAL replication).
+- **RTO (Recovery Time Objective)**: Tempo máximo para restabelecer a operação (ex: máx 1 hora).
+- **Testes Automatizados de Restauração**: Executar testes periódicos automatizados de restore em banco de dados isolado. *Backup não testado não é backup.*
+
+---
+
+## 4. Definition of Done (DoD) Canônica
+
+Uma funcionalidade só é considerada **concluída (Done)** quando atende a este checklist adaptável:
+
+- [ ] **Requisito**: Critérios de aceitação e regras de negócio implementados.
+- [ ] **Arquitetura**: Separação de camadas respeitada e arquivos < 500 linhas.
+- [ ] **Banco de Dados**: Migrations reversíveis criadas com índices em FKs.
+- [ ] **Segurança**: Deny-by-default, menor privilégio e sanitização aplicados.
+- [ ] **Autorização**: Permissões no formato `modulo.recurso.acao` validadas no backend.
+- [ ] **Auditoria**: Mutações sensíveis registradas na trilha de auditoria.
+- [ ] **Configuração**: Parâmetros de comportamento centralizados no módulo de config.
+- [ ] **Tratamento de Erros**: Respostas de erro no contrato unificado do LES com `codigo`.
+- [ ] **Testes**: Testes unitários para Services e testes de integração para APIs.
+- [ ] **E2E**: Fluxo crítico coberto por Playwright quando aplicável.
+- [ ] **Performance**: Paginação obrigatória e ausência de queries N+1.
+- [ ] **Responsividade & Acessibilidade**: Interface validada em mobile/desktop e WCAG 2.1 AA.
+- [ ] **Observabilidade**: Logs estruturados em JSON com `correlationId`.
+- [ ] **Documentação & ADR**: Documentação e decisão técnica registradas se aplicável.
+- [ ] **Build & CI**: Pipeline verde sem warnings críticos ou falhas de SAST.

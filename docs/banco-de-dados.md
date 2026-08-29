@@ -1,54 +1,40 @@
-# Diretrizes para Banco de Dados
+# Diretrizes para Banco de Dados e Zero-Downtime Migrations
 
 > **Padrão**: Lucas Engineering Standard (LES)  
-> **Versão**: 1.0.0
+> **Versão**: 1.1.0
 
 ---
 
-## 1. Princípios Fundamentais
+## 1. Integridade Referencial e Modelagem Relacional
 
-- **Integridade Referencial Rigorosa**: Todo relacionamento entre tabelas deve ser garantido através de Foreign Keys no nível do banco de dados.
-- **Migrations Versionadas e Reversíveis**: Nenhuma alteração estrutural pode ser executada manualmente em qualquer ambiente. Toda mudança é rastreada via migration (`up` e `down`).
-- **Idempotência**: Scripts de migração devem ser seguros para reexecuções em caso de retry planejado.
-
----
-
-## 2. Padrão de Nomenclatura e Campos Canônicos
-
-### 2.1 Tabelas e Colunas
-- Nomes de tabelas de negócio no plural e em português (ex: `usuarios`, `faturas`, `itens_fatura`).
-- Nomes de colunas em snake_case e português (ex: `nome_completo`, `data_vencimento`, `valor_total`).
-- Chaves primárias: `id` (UUIDv7 ou BIGINT autoincrement dependendo do caso de uso; preferência por UUIDv7 para sistemas distribuídos).
-
-### 2.2 Colunas de Auditoria Obrigatórias
-Toda tabela de negócio deve conter:
-- `criado_em` / `created_at`: `TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL`
-- `atualizado_em` / `updated_at`: `TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL`
+- Foreign keys explícitas com constraints obrigatórias.
+- Campos canônicos: `criado_em`, `atualizado_em` em UTC.
+- Soft delete padronizado com `deletado_em`, `deletado_por` e índices parciais `WHERE deletado_em IS NULL`.
 
 ---
 
-## 3. Padrão de Soft Delete
+## 2. Padrão Zero-Downtime Migrations (Expand & Contract)
 
-Quando uma entidade de negócio requerer soft delete:
-1. **Colunas Necessárias**:
-   - `deletado_em` / `deleted_at`: `TIMESTAMP WITH TIME ZONE NULL`
-   - `deletado_por` / `deleted_by`: `VARCHAR/UUID NULL` (FK para o usuário)
-2. **Índices Parciais**:
-   Para manter a performance nas consultas que buscam apenas registros ativos, crie índices parciais:
-   ```sql
-   CREATE INDEX idx_usuarios_ativos ON usuarios (empresa_id) WHERE deletado_em IS NULL;
-   ```
-3. **Restrições Únicas com Soft Delete**:
-   Se uma coluna tiver restrição de unicidade (ex: `email`), o índice único deve considerar apenas registros ativos:
-   ```sql
-   CREATE UNIQUE INDEX unq_usuarios_email_ativo ON usuarios (email) WHERE deletado_em IS NULL;
-   ```
+Em sistemas de produção onde a aplicação não pode sair do ar durante o deploy, alterações estruturais no banco de dados devem seguir o ciclo de **Expand & Contract**:
+
+```text
+1. EXPAND    ──► Adiciona novas colunas/tabelas como opcionais (compatível com a versão antiga).
+2. MIGRATE   ──► Executa backfill assíncrono de dados se necessário.
+3. DEPLOY    ──► Sobe a nova versão da aplicação que passa a escrever no novo formato.
+4. VALIDATE  ──► Valida a integridade dos dados e métricas em produção.
+5. CONTRACT  ──► Remove colunas antigas ou aplica constraints NOT NULL em migration posterior.
+```
+
+### Exemplo: Renomear uma coluna sem downtime
+- **Passo 1 (Expand)**: Adicionar a nova coluna `nome_completo`. Criar trigger para replicar escrita de `nome` para `nome_completo`.
+- **Passo 2 (Deploy)**: Deploy da aplicação lendo de `nome_completo` e escrevendo em ambas.
+- **Passo 3 (Contract)**: Remover a trigger e a coluna antiga `nome`.
 
 ---
 
-## 4. Otimização, Índices e Queries
+## 3. Escalabilidade de Banco de Dados
 
-- **Índices em Foreign Keys**: Toda coluna de Foreign Key DEVE possuir índice explícito.
-- **Consultas Parametrizadas**: Proibida qualquer concatenação de strings em SQL. Use queries parametrizadas (`$1`, `?` ou bindings do ORM).
-- **Transações ACID**: Operações que afetam múltiplas tabelas interdependentes devem ser executadas em transação explícita com rollback automático em caso de erro.
-- **Connection Pooling**: Configurar limites de conexões mínimas e máximas ajustados à capacidade do servidor.
+1. **Planos de Execução**: Analisar queries complexas com `EXPLAIN ANALYZE`.
+2. **Paginação por Keyset / Cursor**: Para tabelas com milhões de linhas, preferir paginação por cursor (`WHERE id > :ultimoId LIMIT 20`) em vez de `OFFSET` elevado.
+3. **Connection Pooling**: Utilizar connection pooler (ex: PgBouncer) para suportar milhares de conexões concorrentes sem esgotar memória do PostgreSQL.
+4. **Particionamento e Retenção**: Tabelas de log, auditoria e eventos com mais de 10 milhões de linhas devem ser particionadas por data (ex: mensal) com expurgo/arquivamento automatizado.
