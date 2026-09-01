@@ -12,7 +12,7 @@
 
 ## 📖 1. O que é o LES?
 
-O **Lucas Engineering Standard (LES)** é um padrão operacional de engenharia de software e arquitetura de interface para desenvolvimento assistido por Inteligência Artificial (**Claude Code, OpenAI Codex, Antigravity, GitHub Copilot**) e equipes de desenvolvimento.
+O **Lecino Lucas Engineering Standard (LES)** é um padrão operacional de engenharia de software e arquitetura de interface para desenvolvimento assistido por Inteligência Artificial (**Claude Code, OpenAI Codex, Antigravity, GitHub Copilot**) e equipes de desenvolvimento.
 
 Ele unifica **Backend Modular (Modular Monolith)** e a **LES Frontend Foundation** em um contrato executável vivo (`AGENTS.md`), garantindo que qualquer sistema pareça desenhado e construído por uma única equipe de produto.
 
