@@ -1,4 +1,4 @@
-# Lucas Engineering Standard (LES) — v2.2.0
+# Lecino Lucas Engineering Standard (LES) — v2.2.0
 
 [![NPM Version](https://img.shields.io/npm/v/@lecinolucas/les.svg?color=blue)](https://www.npmjs.com/package/@lecinolucas/les)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](./LICENSE)
