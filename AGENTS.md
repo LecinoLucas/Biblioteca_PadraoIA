@@ -1,87 +1,45 @@
-# AGENTS.md — Contrato Normativo do Lucas Engineering Standard (LES)
+# LES v3 — Padrão de engenharia (Alphamen)
 
-> **Versão do LES**: 2.2.0  
-> **Lema Central**: "Design for evolution, not for imaginary scale."  
-> **Status**: Documento Normativo e Fonte Canônica de Verdade
+> **Leia antes de criar ou mudar código.** Este arquivo é curto de propósito: cada regra abaixo é **conferida por máquina** (`node les/les-check.mjs`). Quebrou a regra, o CI fica vermelho e o gancho do Claude Code devolve o erro na hora. Regra que ninguém confere não entra aqui.
+> Versão: **LES v3.0.0**. A versão anterior (v2.2.0, em TypeScript/shadcn) está em `legado/v2.2.0/` só como referência; **não siga o legado**.
 
-Este documento é o contrato mestre para desenvolvedores e agentes de IA (Claude Code, OpenAI Codex, Antigravity, GitHub Copilot). Toda decisão de código, arquitetura, segurança e frontend deve obedecer a estas diretrizes.
+## As regras (R = regra, LES-xx = quem confere)
 
----
+| # | Regra | Conferida por |
+|---|---|---|
+| R1 | **Arquivo pequeno:** meta < 300 linhas, máximo 500. Passou disso, divida por responsabilidade. | LES-01 |
+| R2 | **Módulos independentes:** `modules/<nome>/` só usa outro módulo pelo `index.js` dele (ou pelo `shared/`). | LES-02 |
+| R3 | **Camadas:** rota (só HTTP) → serviço (regra de negócio) → repositório (único que fala com o banco). Rota nunca importa repositório. | LES-03 |
+| R4 | **Cor só por token:** nada de `#hex`, `rgb()`, `hsl()` nas telas; só `var(--token)` do `tokens.css` (claro e escuro). Faltou um token? Crie no `tokens.css`. | LES-04, LES-10 |
+| R5 | **Erro da API num formato só:** `{ "success": false, "message": "texto em português" }` (500 leva `requestId`). Detalhes em `docs/CONTRATO_API.md`. | LES-05 |
+| R6 | **Id novo é UUID v7** gerado pela aplicação (nada de `cuid()`/`uuid()` v4 no schema). | LES-06 |
+| R7 | **Zero segredo no repositório.** Quem gera e cola o segredo é o dono, direto no servidor. | LES-07 |
+| R8 | **Sem fila nem Redis antes da hora.** Só com ADR em `docs/decisoes/` citando o pacote e o gatilho medido. | LES-08 |
+| R9 | **O projeto carrega o padrão:** `AGENTS.md` na raiz, `CLAUDE.md` com `@AGENTS.md`, decisões em `docs/decisoes/` (um ADR por decisão). | LES-09 |
 
-## 1. Classificação das Regras do LES
+Regras sem verificador ainda (valem do mesmo jeito, mas dependem de revisão): **R10** Node.js e JavaScript; **R11** back-end e front-end em serviços separados (`<sistema>-api`, `<sistema>-web`; a vitrine é exceção e fica simples); **R12** Prisma para dados (migrations versionadas, índices começando por `tenant_id` em tabela de empresa); **R13** React no front, componentes de base reutilizáveis (botão, janela, tabela, formulário, aviso) e estados de carregando/vazio/erro em toda tela; **R14** texto de interface, mensagens e comentários em português do Brasil.
 
-O LES classifica seus padrões em três níveis de rigor operacional:
+## Como o padrão é imposto (nada de "lembrar")
 
-- **Nível A — Princípios Obrigatórios (Não Negociáveis)**: Simplicidade, segurança (*deny-by-default*, zero secrets), manutenibilidade, testabilidade, observabilidade mínima (logs com `correlationId`), separação de responsabilidades e arquivos < 300 linhas (máx 500).
-- **Nível B — Padrões Preferenciais (Padrão com Exceção Justificada)**: Modular Monolith First, React + TypeScript (quando React for a stack), shadcn/ui como base visual, PostgreSQL relacional, migrations versionadas e soft delete contextual.
-- **Nível C — Capacidades Opcionais / Condicionais (Somente com Problema Comprovado)**: Redis, Kafka, mensageria assíncrona, microsserviços, multi-tenant isolado, distributed locks, feature flags e circuit breaker. **Proibido adotar antecipadamente sem métricas reais.**
+1. **Na hora:** o gancho `les/gancho-claude.mjs` roda a cada arquivo que a IA grava e devolve o erro para ela corrigir.
+2. **Antes de publicar:** `node les/les-check.mjs` (sai com código 1 se houver erro novo).
+3. **No CI:** o mesmo comando, em todo push (`modelos/ci-les.yml`).
+4. **Código antigo:** o que já existia fica registrado em `.les/base.json` e **não pode crescer**. Para zerar um item, corrija o arquivo e rode `node les/les-check.mjs --atualizar-base` (a base só diminui). Aumentar a base exige decisão do dono (`--permitir-aumento`).
+5. **Exceção pontual:** comentário `// les-ok` na linha, com o motivo. Exceção estrutural: ADR.
 
----
+## Antes de escrever código novo (para a IA)
 
-## 2. Horizontes H1 / H2 / H3 & Regra Anti-Overengineering
+1. Leia este arquivo e o `AGENTS.md` do projeto.
+2. Procure o que já existe (componente, serviço, token) e **reuse**; só crie se não houver.
+3. Siga a estrutura de camadas (R2/R3) desde o primeiro arquivo, não "arrume depois".
+4. Rode `node les/les-check.mjs` e mostre o resultado ao terminar. Diga o que **não** foi testado.
+5. Dúvida de padrão ou algo que o padrão não cobre: pare e pergunte ao dono; não invente.
 
-```text
-H1 (Agora) ────────► Implementar somente o necessário para o requisito atual.
-H2 (Crescimento) ──► Estabelecer fronteiras modulares que permitam evolução natural.
-H3 (Escala) ───────► Registrar possibilidades de escala futura; NÃO implementar prematuramente.
-```
+## Instalar em um projeto
+`node les/instalar.mjs <pasta-do-projeto>` copia o verificador, o gancho do Claude Code, o workflow do CI, o `tokens.css` e um `AGENTS.md`/`CLAUDE.md` iniciais (sem sobrescrever o que já existe), e grava a base do que já existe.
 
-> **Regra Canônica**: *"Preparar para evolução não significa implementar antecipadamente a solução de escala."*
-
----
-
-## 3. LES Frontend Foundation & UX Standard
-Toda interface de usuário deve seguir o [`docs/frontend.md`](./docs/frontend.md) e [`skills/les-frontend/SKILL.md`](./skills/les-frontend/SKILL.md):
-- **Princípio Central**: *Novo Projeto = Aplicar a Fundação LES + Adaptar Identidade Visual + Implementar Regras de Negócio.*
-- **Regra de Ouro**: *A interface deve mostrar somente o que ajuda o usuário a executar a tarefa atual.*
-- **Hierarquia de Componentes**: Biblioteca existente (shadcn/ui) > Componente reutilizável > Composição > Componente de domínio > CSS custom.
-- **Design Tokens**: Estilização estrita via variáveis CSS semânticas (`--primary`, `--muted`, `--card`, `--destructive`). Zero classes com valores arbitrários.
-- **Os 9 Estados Obrigatórios**: Tratar Default, Loading (Skeleton), Success, Empty State, Error, Disabled, Readonly, Permission Denied e Offline.
-- **Cadastro Contextual**: Seletores de entidades oferecem `[+ Cadastrar novo...]` com modal in-place e seleção automática sem perda de dados.
-- **Valores Sensíveis**: Saldos financeiros e documentos mascarados por padrão (`R$ ••••••••`) com botão `Mostrar`.
-- **Ações Contextuais**: Ações em tabelas agrupadas no menu `[⋮]`.
-- **Matriz de Superfície**: Modal (ações curtas < 6 campos), Drawer lateral (detalhes/filtros), Página (fluxos longos/wizards/configurações).
-- **Responsividade Real**: Mobile com Bottom Sheets e tabelas convertidas em Cards verticais.
-- **Templates Executáveis**: Reutilizar templates de `templates/frontend/` (AppShell, DataTable, SelectContextual, MaskedValue, KpiCard).
-
-
-
----
-
-## 4. Backend e Fronteiras Modulares
-- Módulos em `src/modulos/<modulo>/` com contratos públicos exportados exclusivamente em `index.ts`.
-- Módulos NUNCA acessam banco ou repositórios internos de outros módulos.
-- Respostas de erro padronizadas no contrato canônico (`sucesso: false`, `codigo`, `mensagem`, `detalhes`, `correlationId`).
-
----
-
-## 5. Banco de Dados e Migrations
-- PostgreSQL relacional por padrão. Integridade referencial com Foreign Keys explícitas.
-- Soft delete padronizado (`deletado_em`, `deletado_por`) com índices parciais `WHERE deletado_em IS NULL`.
-- Zero-Downtime Migrations (*Expand & Contract*) em produção.
-
----
-
-## 6. Segurança e Autenticação
-- Princípios *Deny-by-Default* e Menor Privilegio.
-- JWT Access Token curto (<= 15 min) + Refresh Token rotativo em cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
-- Hashing com Argon2id ou bcrypt (fator >= 12).
-- Zero secrets no código.
-
----
-
-## 7. Definition of Done (DoD)
-
-Toda feature só é concluída após validar:
-- [ ] Requisito de negócio e fluxo de usuário atendidos
-- [ ] Hierarquia visual clara e sem poluição
-- [ ] Separação de camadas respeitada e arquivos < 300 linhas (máx 500)
-- [ ] Migrations reversíveis criadas
-- [ ] Segurança e autorização no backend
-- [ ] UX e Design System validados com os 9 estados tratados
-- [ ] Cadastro contextual in-place e valores sensíveis protegidos
-- [ ] Contrato canônico de erro aplicado
-- [ ] Testes unitários/integração verdes
-- [ ] Performance (sem N+1, com paginação e debounce)
-- [ ] Observabilidade e logs com correlationId
-- [ ] Build e CI aprovados
+## Mapa
+- `les/` verificador (`les-check.mjs`, `regras/`), gancho e instalador. Sem dependências, só Node 20+.
+- `modelos/` o que é copiado para os projetos.
+- `docs/` contrato de erro e paginação (`CONTRATO_API.md`) e tokens (`TOKENS.md`).
+- `legado/v2.2.0/` o LES anterior, arquivado.

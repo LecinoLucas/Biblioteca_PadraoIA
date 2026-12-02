@@ -1,0 +1,6 @@
+{
+  "ignorar": [],
+  "permitirCores": [],
+  "modulosComuns": ["shared", "comum", "common"],
+  "tokens": null
+}
