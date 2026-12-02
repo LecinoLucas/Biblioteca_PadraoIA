@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:mutacao": "stryker run"
   },
   "dependencies": {
     "express": "^4.21.2",
@@ -17,6 +18,8 @@
   "devDependencies": {
     "@eslint/js": "^9.15.0",
     "eslint": "^9.15.0",
-    "globals": "^15.12.0"
+    "globals": "^15.12.0",
+    "fast-check": "^3.23.1",
+    "@stryker-mutator/core": "^8.7.1"
   }
 }

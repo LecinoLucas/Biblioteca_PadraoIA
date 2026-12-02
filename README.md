@@ -13,7 +13,7 @@ O LES (Lecino Lucas Engineering Standard) existe para um problema: **a cada cód
 ```bash
 node les/novo.mjs sistema minha-loja --api node     # ou --api python
 ```
-Cria `minha-loja-api` + `minha-loja-web` (módulos, contrato de erro, **menu lateral, kit de componentes, tela de exemplo completa com CRUD, tema claro/escuro, PWA instalável que abre sem internet**, testes, CI, AGENTS.md, gancho). Node ou Python: a escolha é sua, cada uma com o seu perfil ([`docs/PERFIS.md`](./docs/PERFIS.md)).
+Cria `minha-loja-api` + `minha-loja-web` (módulos, contrato de erro, **menu lateral, kit de componentes, tela de exemplo completa com CRUD, tema claro/escuro, PWA instalável que abre sem internet**, testes (por HTTP, de propriedade, de contrato, de mutação e de ponta a ponta com acessibilidade), CI, AGENTS.md, gancho). Node ou Python: a escolha é sua, cada uma com o seu perfil ([`docs/PERFIS.md`](./docs/PERFIS.md)).
 
 ## Usar em um projeto que já existe
 ```bash
@@ -37,6 +37,7 @@ Só precisa de Node 20+. Sem dependências.
 | LES-11 | forma do projeto = tipo declarado (`sistema` = API + site separados; não vira página estática solta) |
 | LES-12 | telas só com o kit de componentes (sem `<button>` cru nem `style={{}}`) |
 | LES-13 | todo sistema é PWA (manifest + service worker) |
+| LES-22 a 26 | testes de verdade: sem espera fixa, sem `.only`/skip mudo, todo teste confere algo, locators por papel, sistema com e2e ([`docs/TESTES.md`](./docs/TESTES.md)) |
 | LES-14 a 21 | padrões de código: erro engolido, `process.env` só na config, rota valida a entrada, lista paginada, SQL seguro, módulo com teste, função pequena, log estruturado |
 
 Cada erro vem com **por quê, errado, certo, onde copiar e como conferir**.

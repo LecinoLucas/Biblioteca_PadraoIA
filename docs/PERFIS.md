@@ -13,7 +13,7 @@ Arquivo pequeno · módulos pelo `__init__`/`index` · rota → serviço → rep
 | Log | `pino` (JSON estruturado, com `requestId`) | rápido e fácil de ler em produção |
 | Validação de entrada | `zod` nas bordas (quando a rota recebe dados) | erro de campo em português no formato do contrato |
 | Dados | Prisma (migrations versionadas; o que o Prisma não expressa vai à mão na migration) | um jeito só de acessar e versionar o banco |
-| Testes | `node:test` + `fetch` (API); Vitest/Playwright no site | sem dependência extra |
+| Testes | `node:test` + `fetch` + `fast-check` (propriedade) + Stryker (mutação); Playwright + axe no site | ver `docs/TESTES.md` |
 | Qualidade | ESLint (flat config), CI roda lint + teste | |
 No modelo já vêm: ESM, Express, `helmet`, `pino`, ESLint, testes de contrato. `zod` e Prisma entram quando a primeira rota com dados e o banco aparecem.
 
@@ -24,7 +24,7 @@ No modelo já vêm: ESM, Express, `helmet`, `pino`, ESLint, testes de contrato. 
 | HTTP | FastAPI + Uvicorn | validação e documentação automáticas, assíncrono |
 | Validação | Pydantic v2 (já vem com o FastAPI) | |
 | Dados | SQLAlchemy 2 + Alembic (migrations versionadas) | equivalente ao Prisma no mundo Python |
-| Testes | `pytest` + `httpx`/`TestClient` | |
+| Testes | `pytest` + `TestClient` + `pytest-cov` (mínimo 90%) + Schemathesis (contrato) + `hypothesis` | ver `docs/TESTES.md` |
 | Qualidade | `ruff` (lint e formato), CI roda `ruff` + `pytest` | |
 | Erros | handlers que convertem `HTTPException`, validação e exceção interna para o contrato | o padrão do FastAPI (`{"detail": ...}`) **não** é o nosso |
 No modelo já vêm: FastAPI, handlers de erro no contrato, `X-Request-Id`, módulo exemplo (`routes → service → repository`), `pytest` e `ruff`. SQLAlchemy/Alembic entram com o primeiro banco.

@@ -111,14 +111,15 @@ test("LES-11 forma: \"sistema\" precisa de API e site separados; página solta n
   const certo = projeto({
     ".les/projeto.json": '{"tipo":"sistema","api":"node"}',
     "loja-api/src/modules/a/index.js": "export {};\n",
-    "loja-web/src/tokens.css": ":root{}\n",
+    "loja-web/src/tokens.css": ":root{}\n", "loja-web/playwright.config.js": "export default {};\n",
     "loja-web/src/App.jsx": "export const A = () => null;\n",
     "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"^0.21.0"}}',
+    "loja-web/playwright.config.js": "export default {};\n",
   });
   assert.deepEqual(regras(certo), []);
-  const semModulos = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/app.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}' });
+  const semModulos = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/app.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/playwright.config.js": "export default {};\n", "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}' });
   assert.deepEqual(regras(semModulos), ["LES-11:erro:loja-api"]);
-  const semPwa = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/package.json": "{}" });
+  const semPwa = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/playwright.config.js": "export default {};\n", "loja-web/package.json": "{}" });
   assert.deepEqual(regras(semPwa), ["LES-13:erro:loja-web"], "sistema sem PWA é erro");
 });
 
@@ -145,14 +146,14 @@ test("Python: camadas, erro, id e fila são conferidos também", () => {
     "loja-api/app/main.py": 'from fastapi.responses import JSONResponse\nJSONResponse(status_code=404, content={"error": "x"})\nJSONResponse(status_code=422, content={"success": False, "message": "ok"})\n',
     "loja-api/app/modules/a/models.py": "id = Column(UUID, primary_key=True, default=uuid4)\n",
     "loja-api/requirements.txt": "fastapi\ncelery==5.4\n",
-    "loja-web/src/tokens.css": ":root{}\n",
+    "loja-web/src/tokens.css": ":root{}\n", "loja-web/playwright.config.js": "export default {};\n",
     "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}',
   });
   assert.deepEqual(regras(raiz), ["LES-02:erro:loja-api/app/modules/a/service.py", "LES-03:erro:loja-api/app/modules/a/routes.py", "LES-05:erro:loja-api/app/main.py", "LES-06:erro:loja-api/app/modules/a/models.py", "LES-08:erro:loja-api/requirements.txt", "LES-19:erro:loja-api/app/modules/a"]);
 });
 
 test("LES-11 api: sistema sem a linguagem da API declarada gera aviso", () => {
-  const raiz = projeto({ ".les/projeto.json": '{"tipo":"sistema"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}' });
+  const raiz = projeto({ ".les/projeto.json": '{"tipo":"sistema"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/playwright.config.js": "export default {};\n", "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}' });
   assert.deepEqual(regras(raiz), ["LES-11:aviso:.les/projeto.json"]);
 });
 
@@ -213,4 +214,33 @@ test("dica: a mensagem de erro mostra por quê, errado, certo, onde copiar e com
   const raiz = projeto({ "src/tokens.css": ":root{}", "src/t.css": "a { color: #111111; }\n" });
   const r = spawnSync("node", [CLI, "--raiz", raiz], { encoding: "utf8" });
   for (const parte of ["Por quê:", "Errado:", "Certo:", "Copie o jeito de:", "Conferir:"]) assert.ok(r.stderr.includes(parte), parte);
+});
+
+test("LES-22 a 25 testes: espera fixa, .only, skip mudo, teste sem verificação e locator CSS", () => {
+  const raiz = projeto({
+    "src/a.test.js": [
+      "import test from 'node:test';",
+      "import assert from 'node:assert/strict';",
+      "test('confere', () => { assert.equal(1, 1); });",
+      "test('nao confere nada', async () => {",
+      "  await servico.criar({ nome: 'a' });",
+      "});",
+      "test.only('foco', () => { assert.ok(1); });",
+      "test.skip('pulado', () => {});",
+      "test.skip('pulado', () => {}); // motivo: depende do serviço X, volta quando subir",
+      "await new Promise((r) => setTimeout(r, 500));",
+      "",
+    ].join("\n"),
+    "e2e/x.spec.js": "import { test } from '@playwright/test';\ntest('a', async ({ page }) => {\n  await page.waitForTimeout(300);\n  await page.locator('.btn').click();\n  await expect(page.getByRole('button')).toBeVisible();\n});\n",
+    "tests/test_a.py": "def test_ok():\n    assert 1 == 1\n\n\ndef test_nada():\n    x = 1\n\n\n@pytest.mark.skip\ndef test_pulado():\n    assert True\n\n\nimport time\ndef test_espera():\n    time.sleep(1)\n    assert True\n",
+  });
+  const r = regras(raiz);
+  for (const esperado of ["LES-22:erro:src/a.test.js", "LES-22:erro:e2e/x.spec.js", "LES-22:erro:tests/test_a.py", "LES-23:erro:src/a.test.js", "LES-23:aviso:src/a.test.js", "LES-23:aviso:tests/test_a.py", "LES-24:erro:src/a.test.js", "LES-24:erro:tests/test_a.py", "LES-25:aviso:e2e/x.spec.js"]) assert.ok(r.includes(esperado), `faltou ${esperado} em ${r.join(", ")}`);
+  assert.equal(r.filter((x) => x === "LES-24:erro:src/a.test.js").length, 3, "o teste sem assert e os dois skip com corpo vazio");
+  assert.equal(r.filter((x) => x === "LES-23:aviso:src/a.test.js").length, 1, "skip com motivo escrito não gera aviso");
+});
+
+test("LES-26: sistema sem teste de ponta a ponta no site é erro", () => {
+  const raiz = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}' });
+  assert.deepEqual(regras(raiz), ["LES-26:erro:loja-web"]);
 });

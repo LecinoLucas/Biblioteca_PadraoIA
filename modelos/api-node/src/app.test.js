@@ -19,6 +19,8 @@ test("saúde responde no formato do contrato e devolve o X-Request-Id", async ()
     const corpo = await r.json();
     assert.equal(corpo.success, true);
     assert.equal(corpo.data.servico, "{{nome}}-api");
+    assert.equal(corpo.data.banco, "ok");
+    assert.ok(!Number.isNaN(Date.parse(corpo.data.horario)), "horário em ISO");
   });
 });
 
@@ -62,5 +64,26 @@ test("itens: criar, listar paginado, editar, apagar, validar e 404/409 no contra
     const sumiu = await json("GET", `/${item.id}`);
     assert.equal(sumiu.status, 404);
     assert.deepEqual(await sumiu.json(), { success: false, message: "Item não encontrado." });
+  });
+});
+
+test("itens: página fora do alcance devolve lista vazia, e pageSize acima de 100 é recusado (422)", async () => {
+  await comServidor(async (base) => {
+    const vazia = await (await fetch(`${base}/api/itens?page=999`)).json();
+    assert.equal(vazia.data.items.length, 0);
+    assert.equal(vazia.data.pagination.page, 999);
+    const grande = await fetch(`${base}/api/itens?pageSize=101`);
+    assert.equal(grande.status, 422);
+    assert.equal((await grande.json()).success, false);
+  });
+});
+
+test("itens: nome duplicado é recusado ignorando maiúsculas e o item antigo continua igual", async () => {
+  await comServidor(async (base) => {
+    const post = (nome) => fetch(`${base}/api/itens`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nome }) });
+    assert.equal((await post("Caixa Azul")).status, 201);
+    const dup = await post("caixa azul");
+    assert.equal(dup.status, 409);
+    assert.equal((await dup.json()).message, "Já existe um item com esse nome.");
   });
 });

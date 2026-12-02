@@ -46,3 +46,17 @@ def test_itens_criar_listar_editar_apagar_e_erros_no_contrato():
     sumiu = cliente.get(f"/api/itens/{item['id']}")
     assert sumiu.status_code == 404
     assert sumiu.json() == {"success": False, "message": "Item não encontrado."}
+
+
+def test_traducao_das_mensagens_de_validacao_para_portugues():
+    from app.modules.shared.validacao import mensagem_de_validacao
+
+    base = {"loc": ("body", "nome")}
+    assert mensagem_de_validacao([]) == "Dados inválidos."
+    assert mensagem_de_validacao([{**base, "type": "missing"}]) == "Informe o campo nome."
+    assert "ao menos 2" in mensagem_de_validacao([{**base, "type": "string_too_short", "ctx": {"min_length": 2}}])
+    assert "até 80" in mensagem_de_validacao([{**base, "type": "string_too_long", "ctx": {"max_length": 80}}])
+    assert "número inteiro" in mensagem_de_validacao([{**base, "type": "int_parsing"}])
+    assert "limite" in mensagem_de_validacao([{**base, "type": "greater_than_equal"}])
+    assert "verdadeiro ou falso" in mensagem_de_validacao([{**base, "type": "bool_parsing"}])
+    assert "inválido" in mensagem_de_validacao([{**base, "type": "algo_novo"}])

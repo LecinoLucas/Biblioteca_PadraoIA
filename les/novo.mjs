@@ -30,10 +30,13 @@ export function criarSistema(nome, pai, { api = "node" } = {}) {
   const apiDestino = path.join(destino, `${nome}-api`);
   fs.mkdirSync(apiDestino, { recursive: true });
   copiar(path.join(AQUI, "..", "modelos", `api-${api}`), apiDestino);
-  fs.rmSync(path.join(apiDestino, "_ci.yml"));
-  const ciApi = fs.readFileSync(path.join(AQUI, "..", "modelos", `api-${api}`, "_ci.yml"), "utf8").replaceAll("{{nome}}", nome).trimEnd();
+  const lerParte = (nomeArq) => fs.readFileSync(path.join(AQUI, "..", "modelos", `api-${api}`, nomeArq), "utf8").replaceAll("{{nome}}", nome);
+  for (const f of ["_ci.yml", "_e2e-servidor.txt", "_ci-web-antes.yml"]) fs.rmSync(path.join(apiDestino, f));
+  const ciApi = lerParte("_ci.yml").trimEnd();
+  const configPw = path.join(destino, `${nome}-web`, "playwright.config.js");
+  fs.writeFileSync(configPw, fs.readFileSync(configPw, "utf8").replace("__SERVIDOR_API__", lerParte("_e2e-servidor.txt").trim()));
   const ciArquivo = path.join(destino, ".github", "workflows", "ci.yml");
-  fs.writeFileSync(ciArquivo, fs.readFileSync(ciArquivo, "utf8").replace("{{ci_api}}", ciApi));
+  fs.writeFileSync(ciArquivo, fs.readFileSync(ciArquivo, "utf8").replace("{{ci_api}}", ciApi).replace("{{ci_web_antes}}", lerParte("_ci-web-antes.yml").trimEnd()));
   const resultado = instalarLes(destino, { tipo: "sistema", api });
   // o sistema novo precisa nascer LIMPO: sem nenhum erro e sem base de pendências (a base é só para código antigo)
   fs.writeFileSync(path.join(destino, ".les", "base.json"), "{}\n");

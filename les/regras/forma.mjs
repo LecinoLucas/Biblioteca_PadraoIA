@@ -50,6 +50,10 @@ export function conferir({ arquivos, raiz, config, rapido }) {
         f(web, "o site do sistema não é um PWA (sem manifest nem service worker)", "Todo sistema novo é PWA (instalável e abre sem internet): use vite-plugin-pwa (manifest, ícones 192/512/maskable e service worker). O modelo de `novo.mjs` já vem pronto.", "erro", "LES-13");
       }
     }
+    if (web) {
+      const temE2e = ["e2e", "tests/e2e", "tests"].some((d) => fs.existsSync(path.join(raiz, web, d)) && fs.readdirSync(path.join(raiz, web, d)).some((n) => /\.(spec|e2e)\.[mc]?[jt]s$|\.mjs$/.test(n))) || fs.existsSync(path.join(raiz, web, "playwright.config.js"));
+      if (!temE2e) f(web, "o site do sistema não tem teste de ponta a ponta (Playwright)", "Jornada crítica (criar, editar, apagar), PWA offline e acessibilidade rodando no navegador com a API de verdade: copie e2e/jornada.spec.js e playwright.config.js do sistema gerado por `novo.mjs` (veja docs/TESTES.md).", "erro", "LES-26");
+    }
     if (!STACKS_API.includes(projeto.api)) {
       f(".les/projeto.json", `falta declarar a linguagem da API ("api": ${STACKS_API.map((x) => `"${x}"`).join(" | ")})`, "A escolha da linguagem é do dono, registrada em .les/projeto.json e num ADR. Cada linguagem segue o seu perfil (docs/PERFIS.md).", "aviso");
     }

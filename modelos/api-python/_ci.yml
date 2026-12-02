@@ -7,4 +7,4 @@
         with: { python-version: "3.13" }
       - run: pip install -e ".[dev]"
       - run: ruff check .
-      - run: pytest
+      - run: pytest   # cobertura mínima de 90% e teste de contrato (Schemathesis)
