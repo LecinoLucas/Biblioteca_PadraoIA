@@ -34,8 +34,9 @@ Regras com verificador parcial ou por revisão (valem do mesmo jeito): **R10** t
 1. Leia este arquivo e o `AGENTS.md` do projeto.
 2. Procure o que já existe (componente, serviço, token) e **reuse**; só crie se não houver.
 3. Siga a estrutura de camadas (R2/R3) desde o primeiro arquivo, não "arrume depois".
-4. Rode `node les/les-check.mjs` e mostre o resultado ao terminar. Diga o que **não** foi testado.
-5. Dúvida de padrão ou algo que o padrão não cobre: pare e pergunte ao dono; não invente.
+4. **Não responda de memória:** versão de biblioteca, nome de pacote, flag de comando e API se confirmam na documentação oficial ou rodando o comando (mostre a saída). Inventar é pior que dizer "não sei".
+5. Rode `node les/les-check.mjs` e os testes e mostre o resultado ao terminar. Diga o que **não** foi testado.
+6. Dúvida de padrão ou algo que o padrão não cobre: pare e pergunte ao dono; não invente.
 
 ## Começar um projeto novo (sempre assim)
 `node les/novo.mjs sistema <nome> [--api node|python]` cria `<nome>-api` + `<nome>-web` **já na forma certa** (módulos, contrato de erro, tokens, kit, testes, CI, AGENTS.md, gancho) e passando no LES. **A IA nunca monta a estrutura do zero.**
