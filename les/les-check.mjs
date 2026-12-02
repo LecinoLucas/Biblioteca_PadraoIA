@@ -13,9 +13,10 @@ import * as ids from "./regras/ids.mjs";
 import * as segredos from "./regras/segredos.mjs";
 import * as filas from "./regras/filas.mjs";
 import * as governanca from "./regras/governanca.mjs";
+import * as forma from "./regras/forma.mjs";
 
-export const REGRAS = [tamanho, camadas, cores, erros, ids, segredos, filas, governanca];
-const GLOBAIS = new Set([filas, governanca]); // só fazem sentido no projeto inteiro
+export const REGRAS = [tamanho, camadas, cores, erros, ids, segredos, filas, governanca, forma];
+const GLOBAIS = new Set([filas, governanca]); // forma tem parte por arquivo (kit) e parte global: roda sempre // só fazem sentido no projeto inteiro
 
 export function conferirProjeto(raiz, { arquivos: somente = null } = {}) {
   const config = lerConfig(raiz);
@@ -23,7 +24,7 @@ export function conferirProjeto(raiz, { arquivos: somente = null } = {}) {
   const violacoes = [];
   for (const regra of REGRAS) {
     if (somente && GLOBAIS.has(regra)) continue;
-    violacoes.push(...regra.conferir({ arquivos, raiz, config }));
+    violacoes.push(...regra.conferir({ arquivos, raiz, config, rapido: Boolean(somente) }));
   }
   return violacoes;
 }

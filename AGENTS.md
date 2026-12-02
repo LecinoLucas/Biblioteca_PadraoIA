@@ -17,7 +17,9 @@
 | R8 | **Sem fila nem Redis antes da hora.** Só com ADR em `docs/decisoes/` citando o pacote e o gatilho medido. | LES-08 |
 | R9 | **O projeto carrega o padrão:** `AGENTS.md` na raiz, `CLAUDE.md` com `@AGENTS.md`, decisões em `docs/decisoes/` (um ADR por decisão). | LES-09 |
 
-Regras sem verificador ainda (valem do mesmo jeito, mas dependem de revisão): **R10** Node.js e JavaScript; **R11** back-end e front-end em serviços separados (`<sistema>-api`, `<sistema>-web`; a vitrine é exceção e fica simples); **R12** Prisma para dados (migrations versionadas, índices começando por `tenant_id` em tabela de empresa); **R13** React no front, componentes de base reutilizáveis (botão, janela, tabela, formulário, aviso) e estados de carregando/vazio/erro em toda tela; **R14** texto de interface, mensagens e comentários em português do Brasil.
+**Linguagem não é imposta, é decidida e registrada.** Node.js ou Python (declare em `.les/projeto.json` → `"api"`, com ADR). Qualquer que seja, **siga o perfil dela** em `docs/PERFIS.md` (melhores bibliotecas e práticas). O verificador lê JavaScript e Python.
+
+Regras com verificador parcial ou por revisão (valem do mesmo jeito): **R10** tipo do projeto declarado em `.les/projeto.json`: `sistema` (API + site separados), `site-estatico` (exceção com ADR) ou `biblioteca`; **a IA não escolhe o tipo: se não estiver claro, pergunta antes de criar arquivo** (LES-11 confere a forma); **R11** telas só com o kit de componentes `src/ui/` (LES-12); **R12** dados com ORM e migrations versionadas (Prisma no Node, SQLAlchemy + Alembic no Python), índices começando por `tenant_id` em tabela de empresa; **R13** toda tela trata carregando, vazio e erro; **R14** texto de interface, mensagens e comentários em português do Brasil.
 
 ## Como o padrão é imposto (nada de "lembrar")
 
@@ -35,11 +37,14 @@ Regras sem verificador ainda (valem do mesmo jeito, mas dependem de revisão): *
 4. Rode `node les/les-check.mjs` e mostre o resultado ao terminar. Diga o que **não** foi testado.
 5. Dúvida de padrão ou algo que o padrão não cobre: pare e pergunte ao dono; não invente.
 
-## Instalar em um projeto
-`node les/instalar.mjs <pasta-do-projeto>` copia o verificador, o gancho do Claude Code, o workflow do CI, o `tokens.css` e um `AGENTS.md`/`CLAUDE.md` iniciais (sem sobrescrever o que já existe), e grava a base do que já existe.
+## Começar um projeto novo (sempre assim)
+`node les/novo.mjs sistema <nome> [--api node|python]` cria `<nome>-api` + `<nome>-web` **já na forma certa** (módulos, contrato de erro, tokens, kit, testes, CI, AGENTS.md, gancho) e passando no LES. **A IA nunca monta a estrutura do zero.**
+
+## Instalar em um projeto que já existe
+`node les/instalar.mjs <pasta-do-projeto> [--tipo sistema]` copia o verificador, o gancho do Claude Code, o workflow do CI, o `tokens.css` e um `AGENTS.md`/`CLAUDE.md` iniciais (sem sobrescrever o que já existe), e grava a base do que já existe.
 
 ## Mapa
-- `les/` verificador (`les-check.mjs`, `regras/`), gancho e instalador. Sem dependências, só Node 20+.
+- `les/` verificador (`les-check.mjs`, `regras/`), gerador (`novo.mjs`), instalador e gancho. Sem dependências, só Node 20+.
 - `modelos/` o que é copiado para os projetos.
-- `docs/` contrato de erro e paginação (`CONTRATO_API.md`) e tokens (`TOKENS.md`).
+- `docs/` contrato de erro e paginação (`CONTRATO_API.md`), tokens (`TOKENS.md`) e perfis de linguagem (`PERFIS.md`).
 - `legado/v2.2.0/` o LES anterior, arquivado.

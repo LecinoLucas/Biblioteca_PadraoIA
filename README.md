@@ -6,10 +6,16 @@ O LES (Lecino Lucas Engineering Standard) existe para um problema: **a cada cód
 |---|---|---|
 | Regras | ~1.700 linhas em 40 skills | 9 regras conferidas + 5 de revisão, em um `AGENTS.md` curto |
 | Quem confere | ninguém (o `check` só via se os arquivos existiam) | `les/les-check.mjs` lê o código; CI e gancho do Claude Code barram |
-| Padrão | TypeScript, shadcn, `src/modulos/`, erro `{sucesso, codigo}` | JavaScript, Prisma, tokens CSS, `src/modules/`, erro `{success, message}` (padrão Alphamen v1) |
+| Padrão | TypeScript, shadcn, `src/modulos/`, erro `{sucesso, codigo}` | Node **ou** Python (cada um com seu perfil), tokens CSS, `modules/`, erro `{success, message}` |
 | Código antigo | sem tratamento | `.les/base.json`: o que já existe não cresce |
 
-## Usar em um projeto
+## Projeto novo: já nasce certo
+```bash
+node les/novo.mjs sistema minha-loja --api node     # ou --api python
+```
+Cria `minha-loja-api` + `minha-loja-web` (módulos, contrato de erro, tokens, kit, testes, CI, AGENTS.md, gancho). Node ou Python: a escolha é sua, cada uma com o seu perfil ([`docs/PERFIS.md`](./docs/PERFIS.md)).
+
+## Usar em um projeto que já existe
 ```bash
 node les/instalar.mjs /caminho/do/projeto   # copia verificador, gancho, CI, tokens, AGENTS.md; grava a base
 cd /caminho/do/projeto && node les/les-check.mjs
@@ -28,6 +34,8 @@ Só precisa de Node 20+. Sem dependências.
 | LES-07 | nenhum segredo no código |
 | LES-08 | fila/Redis só com ADR |
 | LES-09 | `AGENTS.md`, `CLAUDE.md` com `@AGENTS.md`, `docs/decisoes/` |
+| LES-11 | forma do projeto = tipo declarado (`sistema` = API + site separados; não vira página estática solta) |
+| LES-12 | telas só com o kit de componentes (sem `<button>` cru nem `style={{}}`) |
 
 Cada erro mostra arquivo, linha e **como corrigir**. Texto completo das regras: [`AGENTS.md`](./AGENTS.md).
 

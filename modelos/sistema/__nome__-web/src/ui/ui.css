@@ -1,0 +1,14 @@
+/* Estilo do kit: só var(--token). Nenhuma cor escrita direto. */
+body { margin: 0; background: var(--app); color: var(--fg); font-family: system-ui, sans-serif; }
+.pagina { max-width: 720px; margin: 0 auto; padding: 24px 16px; display: grid; gap: 16px; }
+.ui-cartao { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+.ui-cartao h2 { margin: 0 0 8px; font-size: 1rem; }
+.ui-botao { border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+.ui-botao--primario { background: var(--brand-solid); color: var(--on-brand); border-color: transparent; }
+.ui-botao--secundario { background: transparent; color: var(--fg); }
+.ui-botao:hover { background: var(--hover-strong); }
+.ui-botao:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ui-aviso { border: 1px solid var(--line-strong); border-radius: 10px; padding: 12px; background: var(--surface-2); }
+.ui-aviso--erro { border-color: var(--brand); }
+.ui-carregando { width: 28px; height: 28px; border: 3px solid var(--line-strong); border-top-color: var(--brand); border-radius: 50%; animation: giro 0.8s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }

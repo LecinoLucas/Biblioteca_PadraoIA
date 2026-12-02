@@ -3,10 +3,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export const EXTENSOES = new Set([".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".css", ".html", ".prisma", ".sql"]);
-const PASTAS_IGNORADAS = new Set(["node_modules", ".git", "dist", "build", "coverage", ".next", ".turbo", "legado", "playwright-report", "test-results"]);
+export const EXTENSOES = new Set([".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".css", ".html", ".prisma", ".sql", ".py"]);
+const ARQUIVOS_DE_DEPENDENCIA = new Set(["package.json", "requirements.txt", "pyproject.toml"]);
+const PASTAS_IGNORADAS = new Set(["node_modules", "__pycache__", ".venv", "venv", ".pytest_cache", ".ruff_cache", ".git", "dist", "build", "coverage", ".next", ".turbo", "legado", "playwright-report", "test-results"]);
 
-export const ehTeste = (rel) => /(^|\/)(tests?|__tests__|e2e)\/|\.(test|spec|e2e)\.[mc]?[jt]sx?$/.test(rel);
+export const ehTeste = (rel) => /(^|\/)(tests?|__tests__|e2e)\/|\.(test|spec|e2e)\.[mc]?[jt]sx?$|(^|\/)test_[^/]+\.py$|_test\.py$|(^|\/)conftest\.py$/.test(rel);
 
 export function lerConfig(raiz) {
   const padrao = { pastas: null, ignorar: [], permitirCores: [], tokens: null };
@@ -28,7 +29,7 @@ export function listarArquivos(raiz, config, somente = null) {
       const rel = path.relative(raiz, abs).split(path.sep).join("/");
       if (e.isDirectory()) {
         if (!PASTAS_IGNORADAS.has(e.name) && entra(rel)) visita(abs);
-      } else if ((EXTENSOES.has(path.extname(e.name)) || e.name === "package.json") && !/\.min\./.test(e.name) && entra(rel)) {
+      } else if ((EXTENSOES.has(path.extname(e.name)) || ARQUIVOS_DE_DEPENDENCIA.has(e.name)) && !/\.min\./.test(e.name) && entra(rel)) {
         lista.push(arquivo(raiz, rel));
       }
     }
@@ -36,7 +37,7 @@ export function listarArquivos(raiz, config, somente = null) {
   if (somente) {
     for (const rel of somente) {
       const limpo = path.relative(raiz, path.resolve(raiz, rel)).split(path.sep).join("/");
-      if (!limpo.startsWith("..") && fs.existsSync(path.join(raiz, limpo)) && (EXTENSOES.has(path.extname(limpo)) || path.basename(limpo) === "package.json") && entra(limpo) && !limpo.split("/").some((p) => PASTAS_IGNORADAS.has(p))) {
+      if (!limpo.startsWith("..") && fs.existsSync(path.join(raiz, limpo)) && (EXTENSOES.has(path.extname(limpo)) || ARQUIVOS_DE_DEPENDENCIA.has(path.basename(limpo))) && entra(limpo) && !limpo.split("/").some((p) => PASTAS_IGNORADAS.has(p))) {
         lista.push(arquivo(raiz, limpo));
       }
     }

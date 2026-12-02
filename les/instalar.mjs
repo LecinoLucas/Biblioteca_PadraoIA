@@ -9,35 +9,55 @@ import { gravarBase } from "./nucleo.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ_LES = path.join(AQUI, "..");
-const destino = path.resolve(process.argv[2] || process.cwd());
-if (!fs.existsSync(destino)) { console.error(`Pasta não existe: ${destino}`); process.exit(1); }
 
-const criados = [];
-const pulados = [];
-function copiar(origem, rel) {
-  const alvo = path.join(destino, rel);
-  if (fs.existsSync(alvo)) return pulados.push(rel);
-  fs.mkdirSync(path.dirname(alvo), { recursive: true });
-  fs.copyFileSync(origem, alvo);
-  criados.push(rel);
+/** Instala o LES em `destino` sem sobrescrever nada. Devolve { criados, pulados, base }. */
+export function instalarLes(destino, { tipo = null, api = null } = {}) {
+  const criados = [];
+  const pulados = [];
+  const copiar = (origem, rel) => {
+    const alvo = path.join(destino, rel);
+    if (fs.existsSync(alvo)) return pulados.push(rel);
+    fs.mkdirSync(path.dirname(alvo), { recursive: true });
+    fs.copyFileSync(origem, alvo);
+    criados.push(rel);
+  };
+  const escrever = (rel, texto) => {
+    const alvo = path.join(destino, rel);
+    if (fs.existsSync(alvo)) return pulados.push(rel);
+    fs.mkdirSync(path.dirname(alvo), { recursive: true });
+    fs.writeFileSync(alvo, texto);
+    criados.push(rel);
+  };
+
+  for (const f of ["les-check.mjs", "nucleo.mjs", "gancho-claude.mjs"]) copiar(path.join(AQUI, f), `les/${f}`);
+  for (const f of fs.readdirSync(path.join(AQUI, "regras"))) copiar(path.join(AQUI, "regras", f), `les/regras/${f}`);
+  copiar(path.join(RAIZ_LES, "modelos", "ci-les.yml"), ".github/workflows/les.yml");
+  copiar(path.join(RAIZ_LES, "modelos", "config.json"), ".les/config.json");
+  copiar(path.join(RAIZ_LES, "modelos", "AGENTS-projeto.md"), "AGENTS.md");
+  copiar(path.join(RAIZ_LES, "docs", "CONTRATO_API.md"), "docs/CONTRATO_API.md");
+  copiar(path.join(RAIZ_LES, "docs", "TOKENS.md"), "docs/TOKENS.md");
+  escrever("CLAUDE.md", "@AGENTS.md\n");
+  if (tipo) escrever(".les/projeto.json", `${JSON.stringify(api ? { tipo, api } : { tipo }, null, 2)}\n`);
+  fs.mkdirSync(path.join(destino, "docs", "decisoes"), { recursive: true });
+
+  // gancho do Claude Code: só cria se ainda não há .claude/settings.json (senão, o chamador avisa para juntar)
+  const settings = path.join(destino, ".claude", "settings.json");
+  if (!fs.existsSync(settings)) copiar(path.join(RAIZ_LES, "modelos", "claude-settings.json"), ".claude/settings.json");
+  else pulados.push(".claude/settings.json (junte o gancho de modelos/claude-settings.json)");
+
+  const base = gravarBase(destino, conferirProjeto(destino), { permitirAumento: true });
+  return { criados, pulados, base };
 }
 
-for (const f of ["les-check.mjs", "nucleo.mjs", "gancho-claude.mjs"]) copiar(path.join(AQUI, f), `les/${f}`);
-for (const f of fs.readdirSync(path.join(AQUI, "regras"))) copiar(path.join(AQUI, "regras", f), `les/regras/${f}`);
-copiar(path.join(RAIZ_LES, "modelos", "ci-les.yml"), ".github/workflows/les.yml");
-copiar(path.join(RAIZ_LES, "modelos", "config.json"), ".les/config.json");
-copiar(path.join(RAIZ_LES, "modelos", "AGENTS-projeto.md"), "AGENTS.md");
-copiar(path.join(RAIZ_LES, "docs", "CONTRATO_API.md"), "docs/CONTRATO_API.md");
-copiar(path.join(RAIZ_LES, "docs", "TOKENS.md"), "docs/TOKENS.md");
-if (!fs.existsSync(path.join(destino, "CLAUDE.md"))) { fs.writeFileSync(path.join(destino, "CLAUDE.md"), "@AGENTS.md\n"); criados.push("CLAUDE.md"); } else pulados.push("CLAUDE.md");
-fs.mkdirSync(path.join(destino, "docs", "decisoes"), { recursive: true });
-
-// gancho do Claude Code: só cria se ainda não há .claude/settings.json (senão, mostra o que juntar)
-const settings = path.join(destino, ".claude", "settings.json");
-if (!fs.existsSync(settings)) copiar(path.join(RAIZ_LES, "modelos", "claude-settings.json"), ".claude/settings.json");
-else console.log("Atenção: já existe .claude/settings.json. Junte o gancho de modelos/claude-settings.json manualmente.");
-
-const resultado = gravarBase(destino, conferirProjeto(destino), { permitirAumento: true });
-console.log(`LES v3 instalado em ${destino}\n  criados: ${criados.length}${criados.length ? `\n    ${criados.join("\n    ")}` : ""}\n  já existiam (mantidos): ${pulados.length}`);
-console.log(`  base gravada: ${resultado.total} arquivo(s) com pendência antiga (não podem crescer).`);
-console.log("Próximo passo: preencha o AGENTS.md do projeto e rode `node les/les-check.mjs`.");
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const args = process.argv.slice(2);
+  const iTipo = args.indexOf("--tipo");
+  const tipo = iTipo >= 0 ? args.splice(iTipo, 2)[1] : null;
+  const destino = path.resolve(args[0] || process.cwd());
+  if (!fs.existsSync(destino)) { console.error(`Pasta não existe: ${destino}`); process.exit(1); }
+  const r = instalarLes(destino, { tipo });
+  console.log(`LES v3 instalado em ${destino}\n  criados: ${r.criados.length}${r.criados.length ? `\n    ${r.criados.join("\n    ")}` : ""}\n  já existiam (mantidos): ${r.pulados.length}`);
+  console.log(`  base gravada: ${r.base.total} arquivo(s) com pendência antiga (não podem crescer).`);
+  if (!tipo) console.log('Falta declarar o tipo do projeto: crie .les/projeto.json com { "tipo": "sistema" | "site-estatico" | "biblioteca" }.');
+  console.log("Próximo passo: preencha o AGENTS.md do projeto e rode `node les/les-check.mjs`.");
+}

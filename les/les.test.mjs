@@ -12,7 +12,7 @@ const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), "les-check.m
 
 function projeto(arquivos) {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "les-"));
-  const base = { "AGENTS.md": "# LES v3\n", "CLAUDE.md": "@AGENTS.md\n", "docs/decisoes/0001.md": "x" };
+  const base = { "AGENTS.md": "# LES v3\n", "CLAUDE.md": "@AGENTS.md\n", "docs/decisoes/0001.md": "x", ".les/projeto.json": '{"tipo":"biblioteca"}' };
   for (const [rel, texto] of Object.entries({ ...base, ...arquivos })) {
     fs.mkdirSync(path.dirname(path.join(raiz, rel)), { recursive: true });
     fs.writeFileSync(path.join(raiz, rel), texto);
@@ -83,7 +83,7 @@ test("LES-09 governança: falta AGENTS.md/CLAUDE.md e tokens.css quando há tela
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "les-"));
   fs.mkdirSync(path.join(raiz, "src"));
   fs.writeFileSync(path.join(raiz, "src", "T.jsx"), "export const T = () => null;\n");
-  assert.deepEqual(regras(raiz).sort(), ["LES-09:aviso:docs/decisoes", "LES-09:erro:AGENTS.md", "LES-09:erro:CLAUDE.md", "LES-10:erro:tokens.css"]);
+  assert.deepEqual(regras(raiz).sort(), ["LES-09:aviso:docs/decisoes", "LES-09:erro:AGENTS.md", "LES-09:erro:CLAUDE.md", "LES-10:erro:tokens.css", "LES-11:aviso:.les/projeto.json"]);
 });
 
 test("base: erro antigo passa, erro novo no mesmo arquivo falha, e a base não cresce", () => {
@@ -103,4 +103,66 @@ test("CLI: código de saída 1 com erro novo e 0 sem; modo --arquivos olha só o
   assert.equal(spawnSync("node", [CLI, "--raiz", raiz, "--arquivos", "src/t.css"], { encoding: "utf8" }).status, 1);
   assert.match(execFileSync("node", [CLI, "--raiz", raiz, "--atualizar-base"], { encoding: "utf8" }), /base gravada/);
   assert.equal(spawnSync("node", [CLI, "--raiz", raiz], { encoding: "utf8" }).status, 0);
+});
+
+test("LES-11 forma: \"sistema\" precisa de API e site separados; página solta não é sistema", () => {
+  const so = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "index.html": "<html></html>", "src/tokens.css": ":root{}" });
+  assert.deepEqual(regras(so), ["LES-11:erro:(raiz)", "LES-11:erro:(raiz)", "LES-11:erro:index.html"]);
+  const certo = projeto({
+    ".les/projeto.json": '{"tipo":"sistema","api":"node"}',
+    "loja-api/src/modules/a/index.js": "export {};\n",
+    "loja-web/src/tokens.css": ":root{}\n",
+    "loja-web/src/App.jsx": "export const A = () => null;\n",
+  });
+  assert.deepEqual(regras(certo), []);
+  const semModulos = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/app.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n" });
+  assert.deepEqual(regras(semModulos), ["LES-11:erro:loja-api"]);
+});
+
+test("LES-11 tipo: desconhecido é erro; site estático exige ADR de exceção", () => {
+  assert.deepEqual(regras(projeto({ ".les/projeto.json": '{"tipo":"pagina"}' })), ["LES-11:erro:.les/projeto.json"]);
+  assert.deepEqual(regras(projeto({ ".les/projeto.json": '{"tipo":"site-estatico"}' })), ["LES-11:erro:docs/decisoes"]);
+  assert.deepEqual(regras(projeto({ ".les/projeto.json": '{"tipo":"site-estatico"}', "docs/decisoes/0002-site-estatico.md": "sem back-end porque..." })), []);
+});
+
+test("LES-12 kit: tela com <button>/<input> cru ou style={{}} falha; dentro do kit pode", () => {
+  const raiz = projeto({
+    "src/tokens.css": ":root{}\n",
+    "src/ui/Botao.jsx": "export const Botao = (p) => <button {...p} />;\n",
+    "src/Tela.jsx": "export const T = () => (\n  <div style={{ margin: 4 }}>\n    <button>ok</button>\n  </div>\n);\n",
+  });
+  assert.deepEqual(regras(raiz), ["LES-12:erro:src/Tela.jsx", "LES-12:erro:src/Tela.jsx"]);
+});
+
+test("Python: camadas, erro, id e fila são conferidos também", () => {
+  const raiz = projeto({
+    ".les/projeto.json": '{"tipo":"sistema","api":"python"}',
+    "loja-api/app/modules/a/service.py": "from app.modules.b.repository import R\nfrom app.modules.b import X\nfrom app.modules.shared.util import u\n",
+    "loja-api/app/modules/a/routes.py": "from .repository import R\n",
+    "loja-api/app/main.py": 'from fastapi.responses import JSONResponse\nJSONResponse(status_code=404, content={"error": "x"})\nJSONResponse(status_code=422, content={"success": False, "message": "ok"})\n',
+    "loja-api/app/modules/a/models.py": "id = Column(UUID, primary_key=True, default=uuid4)\n",
+    "loja-api/requirements.txt": "fastapi\ncelery==5.4\n",
+    "loja-web/src/tokens.css": ":root{}\n",
+  });
+  assert.deepEqual(regras(raiz), ["LES-02:erro:loja-api/app/modules/a/service.py", "LES-03:erro:loja-api/app/modules/a/routes.py", "LES-05:erro:loja-api/app/main.py", "LES-06:erro:loja-api/app/modules/a/models.py", "LES-08:erro:loja-api/requirements.txt"]);
+});
+
+test("LES-11 api: sistema sem a linguagem da API declarada gera aviso", () => {
+  const raiz = projeto({ ".les/projeto.json": '{"tipo":"sistema"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n" });
+  assert.deepEqual(regras(raiz), ["LES-11:aviso:.les/projeto.json"]);
+});
+
+test("novo.mjs: sistema Node e sistema Python já nascem passando no LES (sem instalar dependências)", async () => {
+  const { criarSistema } = await import("./novo.mjs");
+  for (const api of ["node", "python"]) {
+    const pai = fs.mkdtempSync(path.join(os.tmpdir(), "les-novo-"));
+    const { destino } = criarSistema(`loja-${api}`, pai, { api });
+    assert.equal(spawnSync("node", [path.join(destino, "les", "les-check.mjs"), "--raiz", destino], { encoding: "utf8" }).status, 0, `${api}: o sistema novo precisa passar no LES`);
+    assert.ok(fs.existsSync(path.join(destino, `loja-${api}-api`)) && fs.existsSync(path.join(destino, `loja-${api}-web`, "src", "ui", "index.js")));
+    // estragar de propósito: página solta no lugar do site não passa
+    fs.rmSync(path.join(destino, `loja-${api}-web`), { recursive: true });
+    assert.equal(spawnSync("node", [path.join(destino, "les", "les-check.mjs"), "--raiz", destino], { encoding: "utf8" }).status, 1);
+  }
+  assert.throws(() => criarSistema("Nome Ruim", os.tmpdir()), /Nome inválido/);
+  assert.throws(() => criarSistema("ok", os.tmpdir(), { api: "java" }), /desconhecida/);
 });
