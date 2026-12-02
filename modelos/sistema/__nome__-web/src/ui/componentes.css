@@ -1,0 +1,71 @@
+/* Kit de componentes. Mudou o visual? Mude aqui e em tokens.css, uma vez. */
+.ui-botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2); min-height: 40px; padding: 0 var(--esp-4); border: 1px solid var(--line-strong); border-radius: var(--raio-2); background: transparent; color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+.ui-botao:hover:not(:disabled) { background: var(--hover-strong); }
+.ui-botao:disabled { opacity: 0.55; cursor: not-allowed; }
+.ui-botao--primario { background: var(--brand-solid); color: var(--on-brand); border-color: transparent; }
+.ui-botao--primario:hover:not(:disabled) { background: var(--brand-hover); }
+.ui-botao--perigo { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+.ui-botao--fantasma { border-color: transparent; }
+.ui-botao__giro { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: giro 0.7s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
+
+.ui-cartao { background: var(--surface); border: 1px solid var(--line); border-radius: var(--raio-3); padding: var(--esp-4); box-shadow: var(--shadow); }
+.ui-cartao h2 { margin-bottom: var(--esp-3); }
+
+.ui-aviso { display: grid; gap: var(--esp-1); padding: var(--esp-3) var(--esp-4); border: 1px solid var(--line-strong); border-radius: var(--raio-2); background: var(--surface-2); }
+.ui-aviso--erro { border-color: var(--bad); background: var(--bad-bg); }
+.ui-aviso--aviso { border-color: var(--warn); background: var(--warn-bg); }
+.ui-aviso--sucesso { border-color: var(--ok); background: var(--ok-bg); }
+.ui-aviso--info { border-color: var(--info); background: var(--info-bg); }
+
+.ui-campo { display: grid; gap: var(--esp-1); }
+.ui-campo__rotulo { font-size: 0.875rem; font-weight: 600; color: var(--fg-2); }
+.ui-campo__controle { width: 100%; min-height: 40px; padding: var(--esp-2) var(--esp-3); border: 1px solid var(--line-strong); border-radius: var(--raio-2); background: var(--field); color: var(--fg); font: inherit; }
+.ui-campo__controle[aria-invalid="true"] { border-color: var(--bad); }
+.ui-campo__erro { margin: 0; color: var(--bad); font-size: 0.85rem; }
+.ui-campo__ajuda { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.ui-interruptor { display: inline-flex; align-items: center; gap: var(--esp-2); cursor: pointer; }
+.ui-interruptor input { width: 18px; height: 18px; accent-color: var(--brand-solid); }
+.ui-busca { max-width: 360px; }
+
+.ui-insignia { display: inline-block; padding: 2px var(--esp-2); border-radius: var(--raio-1); border: 1px solid var(--line-strong); font-size: 0.78rem; font-weight: 600; }
+.ui-insignia--ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+.ui-insignia--erro { color: var(--bad); background: var(--bad-bg); border-color: transparent; }
+.ui-insignia--aviso { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+
+.ui-carregando { width: 28px; height: 28px; border: 3px solid var(--line-strong); border-top-color: var(--brand); border-radius: 50%; animation: giro 0.8s linear infinite; }
+.ui-esqueleto { display: grid; gap: var(--esp-3); }
+.ui-esqueleto__linha { height: 44px; border-radius: var(--raio-2); background: linear-gradient(90deg, var(--surface-2), var(--hover-strong), var(--surface-2)); background-size: 200% 100%; animation: brilho 1.2s ease-in-out infinite; }
+@keyframes brilho { to { background-position: -200% 0; } }
+.ui-vazio { display: grid; justify-items: center; gap: var(--esp-2); padding: var(--esp-6) var(--esp-4); text-align: center; border: 1px dashed var(--line-strong); border-radius: var(--raio-3); color: var(--muted); }
+.ui-vazio strong { color: var(--fg); font-size: 1.05rem; }
+
+.ui-tabela-caixa { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--raio-3); background: var(--surface); }
+.ui-tabela { width: 100%; border-collapse: collapse; }
+.ui-tabela th { text-align: left; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: var(--esp-3) var(--esp-4); border-bottom: 1px solid var(--line); }
+.ui-tabela td { padding: var(--esp-3) var(--esp-4); border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ui-tabela tbody tr:last-child td { border-bottom: 0; }
+.ui-tabela tbody tr:hover { background: var(--hover); }
+.ui-tabela th.ui-tabela__acoes, .ui-tabela td.ui-tabela__acoes { text-align: right; white-space: nowrap; }
+.ui-paginacao { display: flex; align-items: center; justify-content: center; gap: var(--esp-4); color: var(--muted); }
+@media (max-width: 640px) {
+  .ui-tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ui-tabela, .ui-tabela tbody, .ui-tabela tr, .ui-tabela td { display: block; }
+  .ui-tabela tr { padding: var(--esp-2) 0; border-bottom: 1px solid var(--line); }
+  .ui-tabela td { display: flex; justify-content: space-between; gap: var(--esp-4); border: 0; padding: var(--esp-1) var(--esp-4); text-align: right; }
+  .ui-tabela td::before { content: attr(data-rotulo); color: var(--muted); font-weight: 600; text-align: left; }
+  .ui-tabela td.ui-tabela__acoes { justify-content: flex-end; }
+  .ui-tabela td.ui-tabela__acoes::before { content: none; }
+}
+
+.ui-janela { width: min(520px, calc(100vw - 2 * var(--esp-4))); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--raio-3); background: var(--surface); color: var(--fg); box-shadow: var(--shadow-pop); }
+.ui-janela::backdrop { background: var(--scrim); }
+.ui-janela__corpo { display: grid; gap: var(--esp-4); padding: var(--esp-4); }
+.ui-janela__topo { display: flex; align-items: center; justify-content: space-between; }
+.ui-janela__topo h2 { margin: 0; }
+.ui-janela__rodape { display: flex; justify-content: flex-end; gap: var(--esp-2); }
+
+.ui-avisos { position: fixed; right: var(--esp-4); bottom: var(--esp-4); display: grid; gap: var(--esp-2); z-index: 50; }
+.ui-avisos__item { padding: var(--esp-3) var(--esp-4); border-radius: var(--raio-2); background: var(--surface-2); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop); }
+.ui-avisos__item--sucesso { border-color: var(--ok); }
+.ui-avisos__item--erro { border-color: var(--bad); }

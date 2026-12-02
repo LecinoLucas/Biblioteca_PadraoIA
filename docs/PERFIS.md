@@ -30,7 +30,12 @@ No modelo já vêm: ESM, Express, `helmet`, `pino`, ESLint, testes de contrato. 
 No modelo já vêm: FastAPI, handlers de erro no contrato, `X-Request-Id`, módulo exemplo (`routes → service → repository`), `pytest` e `ruff`. SQLAlchemy/Alembic entram com o primeiro banco.
 
 ## Site (as duas linguagens)
-React + `tokens.css` + **kit de componentes** em `src/ui/`. Telas só usam o kit (LES-12): `<button>`/`<input>` cru e `style={{}}` na tela são barrados. Mudou o visual? Muda o `tokens.css` e o kit, **uma vez**.
+React + Vite + React Router + `tokens.css` + **kit de componentes** em `src/ui/` + **PWA** (`vite-plugin-pwa`). O modelo (`novo.mjs`) já entrega:
+- **Estrutura de tela** (`Casca`): menu lateral no computador, gaveta no celular, botão de tema claro/escuro, botão "Instalar app", aviso quando fica sem internet.
+- **Kit:** botão (4 variantes, carregando), campo e interruptor (rótulo, ajuda e erro ligados à acessibilidade), janela e confirmação (sobre o `<dialog>`), avisos rápidos, tabela que vira cartões no celular, paginação, busca com atraso, esqueleto, estado vazio, insígnia.
+- **Tela de exemplo completa** (`paginas/Itens.jsx`): listar, buscar e paginar (na URL), criar e editar na janela, apagar com confirmação, os três estados (carregando, vazio, erro) e mensagens de erro da API em português. **Copie o jeito dela.**
+- **PWA:** manifest, ícones 192/512/maskable e `apple-touch-icon` (placeholders: troque pelos do sistema), service worker com atualização automática, casca em cache e dados da API com "rede primeiro, cópia em cache sem internet".
+- **Regras:** telas só com o kit (LES-12), cor só por token (LES-04), sistema sempre PWA (LES-13). Mudou o visual? Muda o `tokens.css` e o kit, **uma vez**.
 
 ## Adicionar uma linguagem nova
 1. Modelo em `modelos/api-<linguagem>/` (estrutura de módulos, handlers de erro no contrato, testes, `_ci.yml`).

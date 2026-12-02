@@ -23,7 +23,7 @@ const subpastas = (raiz) => fs.readdirSync(raiz, { withFileTypes: true }).filter
 export function conferir({ arquivos, raiz, config, rapido }) {
   const saida = [];
   const projeto = rapido ? undefined : lerProjeto(raiz); // a forma do projeto só se confere no projeto inteiro
-  const f = (arq, msg, como, nivel = "erro") => saida.push(violacao(id, nivel, arq, 1, msg, como));
+  const f = (arq, msg, como, nivel = "erro", regra = id) => saida.push(violacao(regra, nivel, arq, 1, msg, como));
 
   if (projeto === undefined) {
     // modo rápido (um arquivo): só o kit abaixo
@@ -41,6 +41,14 @@ export function conferir({ arquivos, raiz, config, rapido }) {
     const temModulos = api && ["src", "app", ""].some((d) => ["modules", "modulos"].some((m) => fs.existsSync(path.join(raiz, api, d, m))));
     if (api && !temModulos) {
       f(`${api}`, "a API não tem a pasta modules (camadas modulares)", "Crie modules/<nome>/ (em src/ ou app/) com rotas, serviço e repositório (R2/R3).");
+    }
+    if (web) {
+      const pkg = path.join(raiz, web, "package.json");
+      const textoPkg = fs.existsSync(pkg) ? fs.readFileSync(pkg, "utf8") : "";
+      const temManifesto = ["public", "src", ""].some((d) => ["manifest.webmanifest", "manifest.json"].some((m) => fs.existsSync(path.join(raiz, web, d, m))));
+      if (!/vite-plugin-pwa|workbox|serwist|next-pwa|@angular\/pwa/.test(textoPkg) && !temManifesto) {
+        f(web, "o site do sistema não é um PWA (sem manifest nem service worker)", "Todo sistema novo é PWA (instalável e abre sem internet): use vite-plugin-pwa (manifest, ícones 192/512/maskable e service worker). O modelo de `novo.mjs` já vem pronto.", "erro", "LES-13");
+      }
     }
     if (!STACKS_API.includes(projeto.api)) {
       f(".les/projeto.json", `falta declarar a linguagem da API ("api": ${STACKS_API.map((x) => `"${x}"`).join(" | ")})`, "A escolha da linguagem é do dono, registrada em .les/projeto.json e num ADR. Cada linguagem segue o seu perfil (docs/PERFIS.md).", "aviso");

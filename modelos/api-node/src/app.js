@@ -3,7 +3,9 @@ import crypto from "node:crypto";
 import express from "express";
 import helmet from "helmet";
 import pino from "pino";
+import { createItensRouter } from "./modules/itens/index.js";
 import { createSaudeRouter } from "./modules/saude/index.js";
+import { ErroDeRegra } from "./modules/shared/erros.js";
 
 const log = pino({ name: "{{nome}}-api", level: process.env.LOG_LEVEL || "info" });
 
@@ -20,11 +22,13 @@ export function createApp() {
 
   const api = express.Router();
   api.use("/saude", createSaudeRouter());
+  api.use("/itens", createItensRouter());
   app.use("/api", api);
 
   app.use((_req, res) => res.status(404).json({ success: false, message: "Endereço não encontrado." }));
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
+    if (err instanceof ErroDeRegra) return res.status(err.status).json({ success: false, message: err.message });
     if (err?.type === "entity.parse.failed") return res.status(422).json({ success: false, message: "O corpo da requisição não é um JSON válido." });
     if (err?.type === "entity.too.large") return res.status(413).json({ success: false, message: "O corpo da requisição é grande demais." });
     log.error({ requestId: req.requestId, path: req.originalUrl, err: err?.message }, "erro interno");

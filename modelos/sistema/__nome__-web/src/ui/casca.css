@@ -1,0 +1,22 @@
+/* Estrutura da tela: menu lateral no computador, gaveta no celular. */
+.ui-casca { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; min-height: 100dvh; }
+.ui-casca__menu { display: grid; align-content: start; gap: var(--esp-4); padding: var(--esp-4); background: var(--surface); border-right: 1px solid var(--line); }
+.ui-casca__marca { font-weight: 800; font-size: 1.1rem; color: var(--brand); padding: var(--esp-2) var(--esp-3); }
+.ui-casca__menu nav { display: grid; gap: var(--esp-1); }
+.ui-casca__link { padding: var(--esp-2) var(--esp-3); border-radius: var(--raio-2); color: var(--fg-2); text-decoration: none; font-weight: 600; }
+.ui-casca__link:hover { background: var(--hover); }
+.ui-casca__link.active { background: var(--hover-strong); color: var(--fg); }
+.ui-casca__lado { display: grid; grid-template-rows: auto auto 1fr; min-width: 0; }
+.ui-casca__topo { display: flex; align-items: center; gap: var(--esp-2); padding: var(--esp-2) var(--esp-4); border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 10; }
+.ui-casca__espaco { flex: 1; }
+.ui-casca__hamburguer { display: none; }
+.ui-casca__conteudo { padding: var(--esp-5) var(--esp-4); width: 100%; max-width: 1080px; margin: 0 auto; }
+.ui-casca__lado > .ui-aviso { margin: var(--esp-3) var(--esp-4) 0; }
+.ui-casca__fundo { display: none; }
+@media (max-width: 860px) {
+  .ui-casca { grid-template-columns: 1fr; }
+  .ui-casca__hamburguer { display: inline-flex; }
+  .ui-casca__menu { position: fixed; inset: 0 auto 0 0; width: min(280px, 82vw); transform: translateX(-100%); transition: transform 0.2s; z-index: 30; }
+  .ui-casca__menu--aberto { transform: none; box-shadow: var(--shadow-pop); }
+  .ui-casca__fundo { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 20; }
+}

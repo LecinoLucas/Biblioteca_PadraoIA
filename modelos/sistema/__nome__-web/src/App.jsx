@@ -1,35 +1,22 @@
-// Tela de exemplo: toda tela trata os estados carregando, erro e pronto, e usa só o kit (src/ui).
-import { useCallback, useEffect, useState } from "react";
-import { chamar } from "./api.js";
-import { Aviso, Botao, Carregando, Cartao } from "./ui/index.js";
+import { Route, Routes } from "react-router-dom";
+import Inicio from "./paginas/Inicio.jsx";
+import Itens from "./paginas/Itens.jsx";
+import NaoEncontrado from "./paginas/NaoEncontrado.jsx";
+import { Casca } from "./ui/index.js";
+
+const MENU = [
+  { para: "/", rotulo: "Início", fim: true },
+  { para: "/itens", rotulo: "Itens" },
+];
 
 export default function App() {
-  const [estado, setEstado] = useState({ fase: "carregando" });
-  const carregar = useCallback(async () => {
-    setEstado({ fase: "carregando" });
-    try {
-      setEstado({ fase: "pronto", dados: await chamar("/saude") });
-    } catch (erro) {
-      setEstado({ fase: "erro", mensagem: erro.message });
-    }
-  }, []);
-  useEffect(() => { carregar(); }, [carregar]);
-
   return (
-    <main className="pagina">
-      <h1>{{nome}}</h1>
-      {estado.fase === "carregando" && <Carregando />}
-      {estado.fase === "erro" && (
-        <Aviso tom="erro" titulo="Não foi possível falar com a API">
-          {estado.mensagem} <Botao onClick={carregar}>Tentar de novo</Botao>
-        </Aviso>
-      )}
-      {estado.fase === "pronto" && (
-        <Cartao titulo="Situação do sistema">
-          <p>Serviço: {estado.dados.servico}</p>
-          <p>Banco: {estado.dados.banco}</p>
-        </Cartao>
-      )}
-    </main>
+    <Casca nome="{{nome}}" itens={MENU}>
+      <Routes>
+        <Route path="/" element={<Inicio />} />
+        <Route path="/itens" element={<Itens />} />
+        <Route path="*" element={<NaoEncontrado />} />
+      </Routes>
+    </Casca>
   );
 }

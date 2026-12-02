@@ -7,7 +7,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.modules.itens import router as itens_router
 from app.modules.saude import router as saude_router
+from app.modules.shared.erros import ErroDeRegra
+from app.modules.shared.validacao import mensagem_de_validacao
 
 log = logging.getLogger("{{nome}}-api")
 
@@ -29,10 +32,11 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def erro_validacao(_request: Request, exc: RequestValidationError):
-        primeiro = exc.errors()[0] if exc.errors() else {}
-        campo = ".".join(str(p) for p in primeiro.get("loc", [])[1:])
-        mensagem = f"{campo}: {primeiro.get('msg', 'dados inválidos')}" if campo else "Dados inválidos."
-        return JSONResponse(status_code=422, content={"success": False, "message": mensagem})
+        return JSONResponse(status_code=422, content={"success": False, "message": mensagem_de_validacao(exc.errors())})
+
+    @app.exception_handler(ErroDeRegra)
+    async def erro_de_regra(_request: Request, exc: ErroDeRegra):
+        return JSONResponse(status_code=exc.status, content={"success": False, "message": exc.message})
 
     @app.exception_handler(Exception)
     async def erro_interno(request: Request, exc: Exception):
@@ -43,6 +47,7 @@ def create_app() -> FastAPI:
         return JSONResponse(status_code=500, content=corpo)
 
     app.include_router(saude_router, prefix="/api/saude")
+    app.include_router(itens_router, prefix="/api/itens")
     return app
 
 

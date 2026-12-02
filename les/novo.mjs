@@ -20,6 +20,7 @@ export function criarSistema(nome, pai, { api = "node" } = {}) {
       const o = path.join(origem, e.name);
       const a = path.join(alvo, e.name.replaceAll("__nome__", nome));
       if (e.isDirectory()) { fs.mkdirSync(a, { recursive: true }); copiar(o, a); }
+      else if (/\.(png|ico|jpg|webp)$/.test(e.name)) fs.copyFileSync(o, a);
       else fs.writeFileSync(a, fs.readFileSync(o, "utf8").replaceAll("{{nome}}", nome));
     }
   };

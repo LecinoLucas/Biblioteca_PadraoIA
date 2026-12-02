@@ -13,7 +13,7 @@ O LES (Lecino Lucas Engineering Standard) existe para um problema: **a cada cód
 ```bash
 node les/novo.mjs sistema minha-loja --api node     # ou --api python
 ```
-Cria `minha-loja-api` + `minha-loja-web` (módulos, contrato de erro, tokens, kit, testes, CI, AGENTS.md, gancho). Node ou Python: a escolha é sua, cada uma com o seu perfil ([`docs/PERFIS.md`](./docs/PERFIS.md)).
+Cria `minha-loja-api` + `minha-loja-web` (módulos, contrato de erro, **menu lateral, kit de componentes, tela de exemplo completa com CRUD, tema claro/escuro, PWA instalável que abre sem internet**, testes, CI, AGENTS.md, gancho). Node ou Python: a escolha é sua, cada uma com o seu perfil ([`docs/PERFIS.md`](./docs/PERFIS.md)).
 
 ## Usar em um projeto que já existe
 ```bash
@@ -36,6 +36,7 @@ Só precisa de Node 20+. Sem dependências.
 | LES-09 | `AGENTS.md`, `CLAUDE.md` com `@AGENTS.md`, `docs/decisoes/` |
 | LES-11 | forma do projeto = tipo declarado (`sistema` = API + site separados; não vira página estática solta) |
 | LES-12 | telas só com o kit de componentes (sem `<button>` cru nem `style={{}}`) |
+| LES-13 | todo sistema é PWA (manifest + service worker) |
 
 Cada erro mostra arquivo, linha e **como corrigir**. Texto completo das regras: [`AGENTS.md`](./AGENTS.md).
 

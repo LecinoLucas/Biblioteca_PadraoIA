@@ -113,10 +113,13 @@ test("LES-11 forma: \"sistema\" precisa de API e site separados; página solta n
     "loja-api/src/modules/a/index.js": "export {};\n",
     "loja-web/src/tokens.css": ":root{}\n",
     "loja-web/src/App.jsx": "export const A = () => null;\n",
+    "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"^0.21.0"}}',
   });
   assert.deepEqual(regras(certo), []);
-  const semModulos = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/app.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n" });
+  const semModulos = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/app.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}' });
   assert.deepEqual(regras(semModulos), ["LES-11:erro:loja-api"]);
+  const semPwa = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/package.json": "{}" });
+  assert.deepEqual(regras(semPwa), ["LES-13:erro:loja-web"], "sistema sem PWA é erro");
 });
 
 test("LES-11 tipo: desconhecido é erro; site estático exige ADR de exceção", () => {
@@ -143,12 +146,13 @@ test("Python: camadas, erro, id e fila são conferidos também", () => {
     "loja-api/app/modules/a/models.py": "id = Column(UUID, primary_key=True, default=uuid4)\n",
     "loja-api/requirements.txt": "fastapi\ncelery==5.4\n",
     "loja-web/src/tokens.css": ":root{}\n",
+    "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}',
   });
   assert.deepEqual(regras(raiz), ["LES-02:erro:loja-api/app/modules/a/service.py", "LES-03:erro:loja-api/app/modules/a/routes.py", "LES-05:erro:loja-api/app/main.py", "LES-06:erro:loja-api/app/modules/a/models.py", "LES-08:erro:loja-api/requirements.txt"]);
 });
 
 test("LES-11 api: sistema sem a linguagem da API declarada gera aviso", () => {
-  const raiz = projeto({ ".les/projeto.json": '{"tipo":"sistema"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n" });
+  const raiz = projeto({ ".les/projeto.json": '{"tipo":"sistema"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}' });
   assert.deepEqual(regras(raiz), ["LES-11:aviso:.les/projeto.json"]);
 });
 
