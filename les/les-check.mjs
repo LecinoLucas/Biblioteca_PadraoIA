@@ -14,8 +14,9 @@ import * as segredos from "./regras/segredos.mjs";
 import * as filas from "./regras/filas.mjs";
 import * as governanca from "./regras/governanca.mjs";
 import * as forma from "./regras/forma.mjs";
+import * as codigo from "./regras/codigo.mjs";
 
-export const REGRAS = [tamanho, camadas, cores, erros, ids, segredos, filas, governanca, forma];
+export const REGRAS = [tamanho, camadas, cores, erros, ids, segredos, filas, governanca, forma, codigo];
 const GLOBAIS = new Set([filas, governanca]); // forma tem parte por arquivo (kit) e parte global: roda sempre // só fazem sentido no projeto inteiro
 
 export function conferirProjeto(raiz, { arquivos: somente = null } = {}) {

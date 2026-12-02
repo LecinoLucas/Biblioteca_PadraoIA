@@ -6,7 +6,7 @@ export function useTema() {
   useEffect(() => {
     document.documentElement.dataset.theme = tema;
     try { localStorage.setItem("tema", tema); } catch { /* sem armazenamento: vale só nesta visita */ }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "dark" ? "#0c0e12" : "#f4f1ea");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "dark" ? "#0c0e12" : "#f4f1ea"); // les-ok: theme-color do navegador não aceita var()
   }, [tema]);
   const alternar = useCallback(() => setTema((t) => (t === "dark" ? "light" : "dark")), []);
   return { tema, alternar };

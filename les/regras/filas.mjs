@@ -1,12 +1,17 @@
 // LES-08: fila, cache distribuído e mensageria só com problema comprovado (ADR registrando o gatilho).
 import fs from "node:fs";
 import path from "node:path";
-import { violacao } from "../nucleo.mjs";
+import { dica, violacao } from "../nucleo.mjs";
 
 export const id = "LES-08";
 export const titulo = "Fila/Redis/Kafka só com decisão registrada (ADR) que cite o motivo";
 const PACOTES = ["bullmq", "bull", "bee-queue", "agenda", "kafkajs", "amqplib", "ioredis", "redis", "@aws-sdk/client-sqs", "nats", "celery", "rq", "dramatiq", "huey", "arq", "kafka-python", "aiokafka", "confluent-kafka", "pika", "aio-pika", "kombu"];
-const COMO = "Antes de adicionar, escreva um ADR em docs/decisoes/ citando o pacote e o gatilho medido (ex.: tarefa que passa de X s). Sem gatilho, use tabela no banco.";
+const COMO = dica({
+  motivo: "fila e Redis custam operação (mais um serviço, mais uma falha). Só valem com problema medido.",
+  errado: "npm install bullmq   // sem decisão registrada",
+  certo: 'docs/decisoes/0002-fila.md: "Adotamos o bullmq porque o envio passa de 30 s (medido em ...)". Sem gatilho: tabela no banco.',
+  copie: "docs/decisoes/0001-estrutura.md (formato do ADR)",
+});
 
 export function conferir({ arquivos, raiz }) {
   const saida = [];

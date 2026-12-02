@@ -5,7 +5,7 @@ import path from "node:path";
 
 export const EXTENSOES = new Set([".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".css", ".html", ".prisma", ".sql", ".py"]);
 const ARQUIVOS_DE_DEPENDENCIA = new Set(["package.json", "requirements.txt", "pyproject.toml"]);
-const PASTAS_IGNORADAS = new Set(["node_modules", "__pycache__", ".venv", "venv", ".pytest_cache", ".ruff_cache", ".git", "dist", "build", "coverage", ".next", ".turbo", "legado", "playwright-report", "test-results"]);
+const PASTAS_IGNORADAS = new Set(["node_modules", "__pycache__", ".venv", "venv", ".pytest_cache", ".ruff_cache", ".git", "dist", "build", "coverage", "generated", ".next", ".turbo", "legado", "playwright-report", "test-results"]);
 
 export const ehTeste = (rel) => /(^|\/)(tests?|__tests__|e2e)\/|\.(test|spec|e2e)\.[mc]?[jt]sx?$|(^|\/)test_[^/]+\.py$|_test\.py$|(^|\/)conftest\.py$/.test(rel);
 
@@ -21,7 +21,7 @@ export function lerConfig(raiz) {
 export function listarArquivos(raiz, config, somente = null) {
   const lista = [];
   const ignorar = (config.ignorar || []).map((p) => p.replace(/\/$/, ""));
-  const entra = (rel) => !ignorar.some((p) => rel === p || rel.startsWith(`${p}/`));
+  const entra = (rel) => rel !== "les" && !rel.startsWith("les/") && !ignorar.some((p) => rel === p || rel.startsWith(`${p}/`));
   const visita = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       if (e.name.startsWith(".") && e.name !== ".github") continue;
@@ -103,3 +103,19 @@ export function gravarBase(raiz, violacoes, { permitirAumento = false } = {}) {
   fs.writeFileSync(path.join(raiz, ".les", "base.json"), `${JSON.stringify(nova, Object.keys(nova).sort(), 2)}\n`);
   return { ok: true, total: Object.keys(nova).length };
 }
+
+/**
+ * Dica de correção: a IA corrige exatamente o que a mensagem manda, então ela mostra o motivo, o errado e o certo,
+ * e aponta onde copiar o jeito certo (no sistema gerado por `novo.mjs`).
+ */
+export function dica({ motivo, errado, certo, copie, extra, conferir }) {
+  const linhas = [];
+  if (motivo) linhas.push(`Por quê: ${motivo}`);
+  if (errado) linhas.push(`Errado:\n${indentar(errado)}`);
+  if (certo) linhas.push(`Certo:\n${indentar(certo)}`);
+  if (copie) linhas.push(`Copie o jeito de: ${copie}`);
+  if (extra) linhas.push(extra);
+  linhas.push(`Conferir: ${conferir || "node les/les-check.mjs"}`);
+  return linhas.join("\n");
+}
+const indentar = (t) => t.split("\n").map((l) => `    ${l}`).join("\n");

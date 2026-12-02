@@ -36,7 +36,7 @@ test("LES-02/03 camadas: interior de outro módulo e rota importando repositóri
     "src/modules/a/a.service.js": 'import { x } from "../b/b.repository.js";\nimport { y } from "../b/index.js";\nimport { z } from "../shared/util.js";\n',
     "src/modules/a/a.routes.js": 'import { r } from "./a.repository.js";\n',
   });
-  assert.deepEqual(regras(raiz), ["LES-02:erro:src/modules/a/a.service.js", "LES-03:erro:src/modules/a/a.routes.js"]);
+  assert.deepEqual(regras(raiz), ["LES-02:erro:src/modules/a/a.service.js", "LES-03:erro:src/modules/a/a.routes.js", "LES-19:erro:src/modules/a"]);
 });
 
 test("LES-04 cores: #hex, rgb() e hsl() fora do tokens.css; token, comentário, link e texto passam", () => {
@@ -66,7 +66,7 @@ test("LES-06 ids: cuid() e uuid() no schema; UUID v4 do banco é só aviso", () 
 test("LES-07 segredos: chave real é erro; variável de ambiente, exemplo e teste passam", () => {
   const raiz = projeto({
     "src/ruim.js": 'const senha = "Zx9fQw3LmP0aVb7TnK2r";\nconst t = "ghp_' + "a".repeat(36) + '";\n',
-    "src/bom.js": 'const senha = process.env.SENHA;\nconst x = { token: "meu-token-de-teste-12345678" };\n',
+    "src/config.js": 'export const senha = process.env.SENHA;\nconst x = { token: "meu-token-de-teste-12345678" };\n',
     "src/a.test.js": 'const senha = "Zx9fQw3LmP0aVb7TnK2r";\n',
   });
   assert.deepEqual(regras(raiz), ["LES-07:erro:src/ruim.js", "LES-07:erro:src/ruim.js"]);
@@ -148,7 +148,7 @@ test("Python: camadas, erro, id e fila são conferidos também", () => {
     "loja-web/src/tokens.css": ":root{}\n",
     "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}',
   });
-  assert.deepEqual(regras(raiz), ["LES-02:erro:loja-api/app/modules/a/service.py", "LES-03:erro:loja-api/app/modules/a/routes.py", "LES-05:erro:loja-api/app/main.py", "LES-06:erro:loja-api/app/modules/a/models.py", "LES-08:erro:loja-api/requirements.txt"]);
+  assert.deepEqual(regras(raiz), ["LES-02:erro:loja-api/app/modules/a/service.py", "LES-03:erro:loja-api/app/modules/a/routes.py", "LES-05:erro:loja-api/app/main.py", "LES-06:erro:loja-api/app/modules/a/models.py", "LES-08:erro:loja-api/requirements.txt", "LES-19:erro:loja-api/app/modules/a"]);
 });
 
 test("LES-11 api: sistema sem a linguagem da API declarada gera aviso", () => {
@@ -169,4 +169,48 @@ test("novo.mjs: sistema Node e sistema Python já nascem passando no LES (sem in
   }
   assert.throws(() => criarSistema("Nome Ruim", os.tmpdir()), /Nome inválido/);
   assert.throws(() => criarSistema("ok", os.tmpdir(), { api: "java" }), /desconhecida/);
+});
+
+test("LES-14 erro engolido: catch vazio e .catch(() => {}) falham; com motivo, log ou relançar passam", () => {
+  const raiz = projeto({
+    "src/a.js": 'try { x(); } catch {}\nfoo().catch(() => {});\ntry { y(); } catch (e) { /* sem armazenamento: vale só nesta visita */ }\ntry { z(); } catch (e) { log(e); }\n',
+    "src/b.py": "try:\n    x()\nexcept Exception:\n    pass\ntry:\n    y()\nexcept:\n    z()\n",
+  });
+  assert.deepEqual(regras(raiz), ["LES-14:erro:src/a.js", "LES-14:erro:src/a.js", "LES-14:erro:src/b.py", "LES-14:erro:src/b.py"]);
+});
+
+test("LES-15 configuração: process.env/os.environ só em config; LES-21: console.log/print fora do log", () => {
+  const raiz = projeto({
+    "src/svc.js": "const p = process.env.PORTA;\nconsole.log('oi');\n",
+    "src/config.js": "export const config = { porta: process.env.PORTA };\n",
+    "src/server.js": "console.log('subiu');\n",
+    "app/svc.py": "import os\nx = os.environ['A']\nprint(x)\n",
+    "app/config.py": "import os\nA = os.environ['A']\n",
+  });
+  assert.deepEqual(regras(raiz), ["LES-15:erro:app/svc.py", "LES-15:erro:src/svc.js", "LES-21:erro:app/svc.py", "LES-21:erro:src/svc.js"]);
+});
+
+test("LES-16 validação, LES-17 paginação, LES-18 SQL: rota sem validar, findMany sem take, SQL por texto", () => {
+  const raiz = projeto({
+    "src/m/x.routes.js": "router.post('/', (req, res) => { const { nome } = req.body; });\n",
+    "src/m/y.routes.js": "const r = schema.safeParse(req.body);\n",
+    "src/repo.js": "const a = await prisma.item.findMany({ where });\nconst b = await prisma.item.findMany({ where, take: 10 });\nawait db.query(`select * from t where n = '${nome}'`);\nawait db.query('select * from t where n = $1', [nome]);\n",
+  });
+  assert.deepEqual(regras(raiz), ["LES-16:erro:src/m/x.routes.js", "LES-17:aviso:src/repo.js", "LES-18:erro:src/repo.js"]);
+});
+
+test("LES-19 módulo sem teste e LES-20 função gigante", () => {
+  const raiz = projeto({
+    "src/modules/pedidos/pedidos.service.js": "export const a = 1;\n",
+    "src/modules/itens/itens.service.js": "export const a = 1;\n",
+    "src/app.test.js": "fetch('/api/itens');\n",
+    "src/grande.js": `export function enorme() {\n${"  x();\n".repeat(90)}}\n`,
+  });
+  assert.deepEqual(regras(raiz), ["LES-19:erro:src/modules/pedidos", "LES-20:aviso:src/grande.js"]);
+});
+
+test("dica: a mensagem de erro mostra por quê, errado, certo, onde copiar e como conferir", () => {
+  const raiz = projeto({ "src/tokens.css": ":root{}", "src/t.css": "a { color: #111111; }\n" });
+  const r = spawnSync("node", [CLI, "--raiz", raiz], { encoding: "utf8" });
+  for (const parte of ["Por quê:", "Errado:", "Certo:", "Copie o jeito de:", "Conferir:"]) assert.ok(r.stderr.includes(parte), parte);
 });

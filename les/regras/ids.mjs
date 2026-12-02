@@ -1,9 +1,15 @@
 // LES-06: registros novos com UUID v7 gerado pela aplicação (não cuid, nem UUID v4 do banco).
-import { violacao } from "../nucleo.mjs";
+import { dica, violacao } from "../nucleo.mjs";
 
 export const id = "LES-06";
 export const titulo = "Id novo é UUID v7 gerado pela aplicação (sem cuid() nem uuid() v4 no schema)";
-const COMO = "Gere o id com uuidv7() no código (extensão do Prisma ou serviço) e tire o @default(cuid()/uuid()). Tabelas antigas ficam na base.";
+const COMO = dica({
+  motivo: "UUID v7 é ordenável (índice rápido), não revela volume e permite mudar de servidor sem conflito.",
+  errado: "id String @id @default(cuid())      // ou uuid4() no Python",
+  certo: "id String @id      // o código gera: uuidv7()  (Python: uuid_utils.uuid7())",
+  copie: "modules/shared/uuidv7.js (Node) ou app/modules/itens/repository.py (Python)",
+  extra: "Tabelas antigas ficam na base e não precisam migrar.",
+});
 
 export function conferir({ arquivos }) {
   const saida = [];
@@ -14,7 +20,7 @@ export function conferir({ arquivos }) {
       });
     } else if (a.ext === ".py" && !/(^|\/)(tests?|migrations|alembic)\//.test(a.rel)) {
       a.texto.split("\n").forEach((l, i) => {
-        if (/(default|default_factory|server_default)\s*=\s*(?:uuid\.)?uuid4\b|primary_key\s*=\s*True.*uuid4/.test(l) && !l.includes("les-ok")) saida.push(violacao(id, "erro", a.rel, i + 1, "id gerado com uuid4", "Gere o id com UUID v7 (uuid.uuid7() no Python 3.14+, ou o pacote uuid-utils) na aplicação."));
+        if (/(default|default_factory|server_default)\s*=\s*(?:uuid\.)?uuid4\b|primary_key\s*=\s*True.*uuid4/.test(l) && !l.includes("les-ok")) saida.push(violacao(id, "erro", a.rel, i + 1, "id gerado com uuid4", dica({ motivo: "UUID v7 é ordenável (índice rápido) e não revela volume.", errado: "default=uuid4", certo: "str(uuid_utils.uuid7())  # gerado no repositório", copie: "app/modules/itens/repository.py" })));
       });
     } else if (a.ext === ".sql" && /migrations?\//.test(a.rel)) {
       a.texto.split("\n").forEach((l, i) => {

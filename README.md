@@ -37,6 +37,9 @@ Só precisa de Node 20+. Sem dependências.
 | LES-11 | forma do projeto = tipo declarado (`sistema` = API + site separados; não vira página estática solta) |
 | LES-12 | telas só com o kit de componentes (sem `<button>` cru nem `style={{}}`) |
 | LES-13 | todo sistema é PWA (manifest + service worker) |
+| LES-14 a 21 | padrões de código: erro engolido, `process.env` só na config, rota valida a entrada, lista paginada, SQL seguro, módulo com teste, função pequena, log estruturado |
+
+Cada erro vem com **por quê, errado, certo, onde copiar e como conferir**.
 
 Cada erro mostra arquivo, linha e **como corrigir**. Texto completo das regras: [`AGENTS.md`](./AGENTS.md).
 

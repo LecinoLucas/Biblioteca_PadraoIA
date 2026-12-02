@@ -1,9 +1,15 @@
 // LES-07: nenhum segredo no repositório.
-import { ehTeste, violacao } from "../nucleo.mjs";
+import { dica, ehTeste, violacao } from "../nucleo.mjs";
 
 export const id = "LES-07";
 export const titulo = "Nenhum segredo (senha, token, chave) escrito no código";
-const COMO = "Tire do código, gire o segredo (ele já vazou para o histórico) e leia de variável de ambiente. Quem gera e cola o segredo é o dono, direto no servidor.";
+const COMO = dica({
+  motivo: "o que entra no repositório vaza para o histórico e para todo mundo que clonar.",
+  errado: 'const senha = "Zx9fQw3LmP0aVb7TnK2r"',
+  certo: "const senha = config.senha   // lida de variável de ambiente, em src/config.js",
+  copie: "src/config.js (ver regra LES-15)",
+  extra: "Se já foi commitado: o segredo vazou. Peça ao dono para gerar outro e colar direto no servidor.",
+});
 const PADROES = [
   [/AKIA[0-9A-Z]{16}/, "chave da AWS"],
   [/-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/, "chave privada"],

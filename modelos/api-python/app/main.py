@@ -7,11 +7,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.config import config
 from app.modules.itens import router as itens_router
 from app.modules.saude import router as saude_router
 from app.modules.shared.erros import ErroDeRegra
 from app.modules.shared.validacao import mensagem_de_validacao
 
+logging.basicConfig(level=config.nivel_de_log)
 log = logging.getLogger("{{nome}}-api")
 
 

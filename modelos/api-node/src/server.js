@@ -1,4 +1,4 @@
 import { createApp } from "./app.js";
+import { config } from "./config.js";
 
-const porta = Number(process.env.PORT || 4000);
-createApp().listen(porta, () => console.log(`[{{nome}}-api] rodando na porta ${porta}`));
+createApp().listen(config.porta, () => console.log(`[{{nome}}-api] rodando na porta ${config.porta}`));

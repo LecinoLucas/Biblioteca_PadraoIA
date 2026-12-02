@@ -3,11 +3,12 @@ import crypto from "node:crypto";
 import express from "express";
 import helmet from "helmet";
 import pino from "pino";
+import { config } from "./config.js";
 import { createItensRouter } from "./modules/itens/index.js";
 import { createSaudeRouter } from "./modules/saude/index.js";
 import { ErroDeRegra } from "./modules/shared/erros.js";
 
-const log = pino({ name: "{{nome}}-api", level: process.env.LOG_LEVEL || "info" });
+const log = pino({ name: "{{nome}}-api", level: config.nivelDeLog });
 
 export function createApp() {
   const app = express();

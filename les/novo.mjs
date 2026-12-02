@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { conferirProjeto } from "./les-check.mjs";
 import { instalarLes } from "./instalar.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -34,6 +35,10 @@ export function criarSistema(nome, pai, { api = "node" } = {}) {
   const ciArquivo = path.join(destino, ".github", "workflows", "ci.yml");
   fs.writeFileSync(ciArquivo, fs.readFileSync(ciArquivo, "utf8").replace("{{ci_api}}", ciApi));
   const resultado = instalarLes(destino, { tipo: "sistema", api });
+  // o sistema novo precisa nascer LIMPO: sem nenhum erro e sem base de pendências (a base é só para código antigo)
+  fs.writeFileSync(path.join(destino, ".les", "base.json"), "{}\n");
+  const sujo = conferirProjeto(destino).filter((v) => v.nivel === "erro");
+  if (sujo.length) throw new Error(`O modelo do LES está com erro (bug do LES): ${sujo.slice(0, 3).map((v) => `${v.regra} ${v.arquivo}:${v.linha}`).join("; ")}`);
   return { destino, ...resultado };
 }
 

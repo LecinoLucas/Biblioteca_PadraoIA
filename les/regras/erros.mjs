@@ -1,9 +1,14 @@
 // LES-05: resposta de erro no formato único { success: false, message }.
-import { ehTeste, violacao } from "../nucleo.mjs";
+import { dica, ehTeste, violacao } from "../nucleo.mjs";
 
 export const id = "LES-05";
 export const titulo = "Erro da API sempre como { success: false, message } (500 com requestId)";
-const COMO = 'Responda { success: false, message: "Texto em português para o usuário." } (veja docs/CONTRATO_API.md). Nada de { error: ... } sozinho.';
+const COMO = dica({
+  motivo: "o site e os outros sistemas contam com um formato único de erro; cada formato novo quebra uma tela.",
+  errado: 'res.status(404).json({ error: "not found" })',
+  certo: 'res.status(404).json({ success: false, message: "Item não encontrado." })',
+  copie: "src/app.js (handlers de erro) e modules/shared/erros.js; contrato em docs/CONTRATO_API.md",
+});
 const ERRO = /\.status\(\s*([45]\d\d)\s*\)\s*\.(?:json|send)\(\s*(\{[^;]*?\})\s*\)/;
 
 export function conferir({ arquivos }) {
@@ -34,7 +39,7 @@ function conferirPython(a) {
   for (let i = 0; i < linhas.length; i += 1) {
     if (!/JSONResponse\(/.test(linhas[i])) continue;
     const trecho = linhas.slice(i, i + 8).join(" ").split("JSONResponse(").slice(0, 2).join("JSONResponse(").trim(); // só esta chamada
-    if (!/status_code\s*=\s*[45]\d\d/.test(trecho)) continue;
+    if (!/status_code\s*=\s*[45]\d\d/.test(trecho) || !/content\s*=\s*\{/.test(trecho)) continue; // só confere dicionário escrito na chamada
     if (!(/["']success["']\s*:\s*False/.test(trecho) && /["']message["']/.test(trecho))) {
       saida.push(violacao(id, "erro", a.rel, i + 1, "resposta de erro fora do formato (success: False, message)", COMO));
     }
