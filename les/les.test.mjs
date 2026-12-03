@@ -12,7 +12,7 @@ const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), "les-check.m
 
 function projeto(arquivos) {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "les-"));
-  const base = { "AGENTS.md": "# LES v3\n", "CLAUDE.md": "@AGENTS.md\n", "docs/decisoes/0001.md": "x", ".les/projeto.json": '{"tipo":"biblioteca"}' };
+  const base = { "AGENTS.md": "# LES v3\n<negocio></negocio><regras_inviolaveis></regras_inviolaveis><fluxo></fluxo><comandos></comandos><pronto_quando></pronto_quando>\n", "docs/NEGOCIO.md": "x", "CLAUDE.md": "@AGENTS.md\n", "docs/decisoes/0001.md": "x", ".les/projeto.json": '{"tipo":"biblioteca"}' };
   for (const [rel, texto] of Object.entries({ ...base, ...arquivos })) {
     fs.mkdirSync(path.dirname(path.join(raiz, rel)), { recursive: true });
     fs.writeFileSync(path.join(raiz, rel), texto);
@@ -253,4 +253,10 @@ test("LES-27 stack: framework, ORM, estilo e banco fora da referência exigem AD
   const semTipo = projeto({ "package.json": JSON.stringify({ dependencies: { fastify: "^5" } }) });
   fs.rmSync(path.join(semTipo, ".les", "projeto.json"));
   assert.ok(!regras(semTipo).some((x) => x.startsWith("LES-27")), "sem tipo declarado a regra não se aplica");
+});
+
+test("LES-28: AGENTS.md longo, sem seções ou sem docs/NEGOCIO.md falha", () => {
+  const longo = "# x\n<negocio></negocio><regras_inviolaveis></regras_inviolaveis><fluxo></fluxo><comandos></comandos><pronto_quando></pronto_quando>\n" + "linha\n".repeat(210);
+  assert.deepEqual(regras(projeto({ "AGENTS.md": longo })).filter((r) => r.startsWith("LES-28")), ["LES-28:erro:AGENTS.md"]);
+  assert.deepEqual(regras(projeto({ "AGENTS.md": "# curto\n" })).filter((r) => r.startsWith("LES-28")), ["LES-28:erro:AGENTS.md"]);
 });

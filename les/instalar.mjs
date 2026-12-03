@@ -35,6 +35,8 @@ export function instalarLes(destino, { tipo = null, api = null } = {}) {
   copiar(path.join(RAIZ_LES, "modelos", "config.json"), ".les/config.json");
   copiar(path.join(RAIZ_LES, "modelos", "AGENTS-projeto.md"), "AGENTS.md");
   copiar(path.join(RAIZ_LES, "modelos", "agentes", "guardiao-de-stack.md"), ".claude/agents/guardiao-de-stack.md");
+  copiar(path.join(RAIZ_LES, "modelos", "agentes", "especialista-de-negocio.md"), ".claude/agents/especialista-de-negocio.md");
+  copiar(path.join(RAIZ_LES, "modelos", "NEGOCIO-projeto.md"), "docs/NEGOCIO.md");
   copiar(path.join(RAIZ_LES, "docs", "CONTRATO_API.md"), "docs/CONTRATO_API.md");
   copiar(path.join(RAIZ_LES, "docs", "TOKENS.md"), "docs/TOKENS.md");
   escrever("CLAUDE.md", "@AGENTS.md\n");
