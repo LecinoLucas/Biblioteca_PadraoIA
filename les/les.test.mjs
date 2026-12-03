@@ -260,3 +260,11 @@ test("LES-28: AGENTS.md longo, sem seções ou sem docs/NEGOCIO.md falha", () =>
   assert.deepEqual(regras(projeto({ "AGENTS.md": longo })).filter((r) => r.startsWith("LES-28")), ["LES-28:erro:AGENTS.md"]);
   assert.deepEqual(regras(projeto({ "AGENTS.md": "# curto\n" })).filter((r) => r.startsWith("LES-28")), ["LES-28:erro:AGENTS.md"]);
 });
+
+test("LES-13 PWA: manifest sozinho (sem service worker) é erro; com service worker passa", () => {
+  const base = { ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/playwright.config.js": "export default {};\n", "loja-web/package.json": "{}" };
+  const soManifest = regras(projeto({ ...base, "loja-web/public/manifest.webmanifest": "{}" })).filter((r) => r.startsWith("LES-13"));
+  assert.deepEqual(soManifest, ["LES-13:erro:loja-web"]);
+  const comSw = regras(projeto({ ...base, "loja-web/public/manifest.webmanifest": "{}", "loja-web/public/sw.js": "//\n" })).filter((r) => r.startsWith("LES-13"));
+  assert.deepEqual(comSw, []);
+});

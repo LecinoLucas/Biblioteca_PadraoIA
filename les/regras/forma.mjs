@@ -46,8 +46,10 @@ export function conferir({ arquivos, raiz, config, rapido }) {
       const pkg = path.join(raiz, web, "package.json");
       const textoPkg = fs.existsSync(pkg) ? fs.readFileSync(pkg, "utf8") : "";
       const temManifesto = ["public", "src", ""].some((d) => ["manifest.webmanifest", "manifest.json"].some((m) => fs.existsSync(path.join(raiz, web, d, m))));
-      if (!/vite-plugin-pwa|workbox|serwist|next-pwa|@angular\/pwa/.test(textoPkg) && !temManifesto) {
-        f(web, "o site do sistema não é um PWA (sem manifest nem service worker)", "Todo sistema novo é PWA (instalável e abre sem internet): use vite-plugin-pwa (manifest, ícones 192/512/maskable e service worker). O modelo de `novo.mjs` já vem pronto.", "erro", "LES-13");
+      const temSw = ["public", "src", ""].some((d) => ["sw.js", "service-worker.js", "serviceWorker.js"].some((m) => fs.existsSync(path.join(raiz, web, d, m))));
+      // só o manifest não basta: sem service worker a loja não abre sem internet (já aconteceu: manifest sem sw)
+      if (!/vite-plugin-pwa|workbox|serwist|next-pwa|@angular\/pwa/.test(textoPkg) && !temSw) {
+        f(web, temManifesto ? "o site tem manifest mas não tem service worker (não abre sem internet)" : "o site do sistema não é um PWA (sem manifest nem service worker)", "Todo sistema novo é PWA (instalável e abre sem internet): use vite-plugin-pwa (manifest, ícones 192/512/maskable e service worker). O modelo de `novo.mjs` já vem pronto.", "erro", "LES-13");
       }
     }
     if (web) {
