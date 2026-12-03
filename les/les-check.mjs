@@ -16,9 +16,10 @@ import * as governanca from "./regras/governanca.mjs";
 import * as forma from "./regras/forma.mjs";
 import * as codigo from "./regras/codigo.mjs";
 import * as testes from "./regras/testes.mjs";
+import * as stack from "./regras/stack.mjs";
 
-export const REGRAS = [tamanho, camadas, cores, erros, ids, segredos, filas, governanca, forma, codigo, testes];
-const GLOBAIS = new Set([filas, governanca]); // forma tem parte por arquivo (kit) e parte global: roda sempre // só fazem sentido no projeto inteiro
+export const REGRAS = [tamanho, camadas, cores, erros, ids, segredos, filas, governanca, forma, codigo, testes, stack];
+const GLOBAIS = new Set([filas, governanca, stack]); // forma tem parte por arquivo (kit) e parte global: roda sempre // só fazem sentido no projeto inteiro
 
 export function conferirProjeto(raiz, { arquivos: somente = null } = {}) {
   const config = lerConfig(raiz);

@@ -1,8 +1,8 @@
 name: LES v3 (padrão)
 on:
   push:
-    branches: [main, homologacao]
-  pull_request:
+    branches: [main]   # produção: o CI roda quando o código chega na main (o dono avisa); em dev não roda sozinho
+  workflow_dispatch:      # e sob pedido, em qualquer branch (botão "Run workflow" do GitHub)
 jobs:
   les:
     runs-on: ubuntu-latest

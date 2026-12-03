@@ -244,3 +244,13 @@ test("LES-26: sistema sem teste de ponta a ponta no site é erro", () => {
   const raiz = projeto({ ".les/projeto.json": '{"tipo":"sistema","api":"node"}', "loja-api/src/modules/a/index.js": "export {};\n", "loja-web/src/tokens.css": ":root{}\n", "loja-web/package.json": '{"devDependencies":{"vite-plugin-pwa":"1"}}' });
   assert.deepEqual(regras(raiz), ["LES-26:erro:loja-web"]);
 });
+
+test("LES-27 stack: framework, ORM, estilo e banco fora da referência exigem ADR que cite o pacote", () => {
+  const ruim = projeto({ "package.json": JSON.stringify({ dependencies: { express: "^4", fastify: "^5", knex: "^3" }, devDependencies: { "styled-components": "^6" } }), "requirements.txt": "fastapi\nflask==3.0\n" });
+  assert.deepEqual(regras(ruim), ["LES-27:erro:package.json", "LES-27:erro:package.json", "LES-27:erro:package.json", "LES-27:erro:requirements.txt"]);
+  const comAdr = projeto({ "package.json": JSON.stringify({ dependencies: { fastify: "^5" } }), "docs/decisoes/0002-fastify.md": "Exceção: o catálogo usa fastify por causa do isolamento por empresa." });
+  assert.deepEqual(regras(comAdr), []);
+  const semTipo = projeto({ "package.json": JSON.stringify({ dependencies: { fastify: "^5" } }) });
+  fs.rmSync(path.join(semTipo, ".les", "projeto.json"));
+  assert.ok(!regras(semTipo).some((x) => x.startsWith("LES-27")), "sem tipo declarado a regra não se aplica");
+});

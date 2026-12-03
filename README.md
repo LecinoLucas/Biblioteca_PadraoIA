@@ -37,6 +37,7 @@ Só precisa de Node 20+. Sem dependências.
 | LES-11 | forma do projeto = tipo declarado (`sistema` = API + site separados; não vira página estática solta) |
 | LES-12 | telas só com o kit de componentes (sem `<button>` cru nem `style={{}}`) |
 | LES-13 | todo sistema é PWA (manifest + service worker) |
+| LES-27 | stack de referência: framework, ORM, kit de estilo ou banco novo só com ADR (e o agente `guardiao-de-stack` para conferir antes) |
 | LES-22 a 26 | testes de verdade: sem espera fixa, sem `.only`/skip mudo, todo teste confere algo, locators por papel, sistema com e2e ([`docs/TESTES.md`](./docs/TESTES.md)) |
 | LES-14 a 21 | padrões de código: erro engolido, `process.env` só na config, rota valida a entrada, lista paginada, SQL seguro, módulo com teste, função pequena, log estruturado |
 

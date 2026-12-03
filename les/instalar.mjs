@@ -34,6 +34,7 @@ export function instalarLes(destino, { tipo = null, api = null } = {}) {
   copiar(path.join(RAIZ_LES, "modelos", "ci-les.yml"), ".github/workflows/les.yml");
   copiar(path.join(RAIZ_LES, "modelos", "config.json"), ".les/config.json");
   copiar(path.join(RAIZ_LES, "modelos", "AGENTS-projeto.md"), "AGENTS.md");
+  copiar(path.join(RAIZ_LES, "modelos", "agentes", "guardiao-de-stack.md"), ".claude/agents/guardiao-de-stack.md");
   copiar(path.join(RAIZ_LES, "docs", "CONTRATO_API.md"), "docs/CONTRATO_API.md");
   copiar(path.join(RAIZ_LES, "docs", "TOKENS.md"), "docs/TOKENS.md");
   escrever("CLAUDE.md", "@AGENTS.md\n");
@@ -53,9 +54,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const iTipo = args.indexOf("--tipo");
   const tipo = iTipo >= 0 ? args.splice(iTipo, 2)[1] : null;
+  const iApi = args.indexOf("--api");
+  const api = iApi >= 0 ? args.splice(iApi, 2)[1] : null;
   const destino = path.resolve(args[0] || process.cwd());
   if (!fs.existsSync(destino)) { console.error(`Pasta não existe: ${destino}`); process.exit(1); }
-  const r = instalarLes(destino, { tipo });
+  const r = instalarLes(destino, { tipo, api });
   console.log(`LES v3 instalado em ${destino}\n  criados: ${r.criados.length}${r.criados.length ? `\n    ${r.criados.join("\n    ")}` : ""}\n  já existiam (mantidos): ${r.pulados.length}`);
   console.log(`  base gravada: ${r.base.total} arquivo(s) com pendência antiga (não podem crescer).`);
   if (!tipo) console.log('Falta declarar o tipo do projeto: crie .les/projeto.json com { "tipo": "sistema" | "site-estatico" | "biblioteca" }.');
