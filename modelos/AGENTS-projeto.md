@@ -16,6 +16,14 @@ IMPORTANT (cada uma tem o porquê):
 5. **Pergunte antes de agir** no irreversível ou externo (produção, apagar, migration, servidor, mensagem). Autorização de uma ação não vale para a próxima.
 </regras_inviolaveis>
 
+<antes_de_agir>
+IMPORTANT: não é só chegar e fazer. Nesta ordem:
+1. **Pesquise** na documentação oficial (ou rodando o comando) e na pesquisa já feita em `docs/`. Cite a fonte.
+2. **Pergunte** ao dono quando houver escolha, risco ou regra de negócio em jogo. Proponha o plano e a sua recomendação em poucas linhas.
+3. **Só então execute**, em passos pequenos e reversíveis, um módulo por vez.
+Governança (decisão vira ADR em `docs/decisoes/`), escalabilidade (pense em muitos clientes, custo baixo por cliente) e **modularidade** (um módulo não depende do interior do outro) valem em toda mudança. Porquê: refazer custa mais que perguntar.
+</antes_de_agir>
+
 <fluxo>
 - Trabalhe na branch **`dev`**: pode empurrar à vontade; **não roda CI nem vai para produção** sozinho.
 - **`main` é produção.** Só recebe da `dev` quando o dono avisar ("pode subir"). Aí roda o CI e, se verde, o deploy.
