@@ -3,11 +3,12 @@ import test from "node:test";
 import { createApp } from "./app.js";
 
 async function comServidor(fn) {
-  const servidor = createApp().listen(0);
+  const app = createApp();
+  await app.listen({ port: 0, host: "127.0.0.1" });
   try {
-    await fn(`http://127.0.0.1:${servidor.address().port}`);
+    await fn(`http://127.0.0.1:${app.server.address().port}`);
   } finally {
-    await new Promise((r) => servidor.close(r));
+    await app.close();
   }
 }
 

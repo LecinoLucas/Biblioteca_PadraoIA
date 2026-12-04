@@ -6,10 +6,10 @@ import { dica, violacao } from "../nucleo.mjs";
 export const id = "LES-27";
 export const titulo = "Stack de referência: nada de framework, ORM, kit de estilo ou banco novo sem ADR";
 
-// A stack de referência (decisão 0011): Node ESM + Express + Prisma + Zod + PostgreSQL; React + Vite + Tailwind + React Query; Python: FastAPI + SQLAlchemy.
+// A stack de referência (decisão 0011): Node ESM + Fastify + Prisma + Zod + PostgreSQL; React + Vite + Tailwind + React Query; Python: FastAPI + SQLAlchemy.
 export const BLOQUEADOS = {
   node: {
-    "servidor (use Express)": ["fastify", "koa", "@hapi/hapi", "hapi", "@nestjs/core", "restify", "sails", "@adonisjs/core"],
+    "servidor (use Fastify)": ["express", "koa", "@hapi/hapi", "hapi", "@nestjs/core", "restify", "sails", "@adonisjs/core"],
     "site (use React + Vite)": ["vue", "@angular/core", "svelte", "solid-js", "next", "nuxt", "@remix-run/react", "gatsby", "preact"],
     "acesso a dados (use Prisma)": ["sequelize", "typeorm", "mongoose", "knex", "@mikro-orm/core", "drizzle-orm", "objection"],
     "estilo (use Tailwind + tokens.css)": ["styled-components", "@emotion/react", "@mui/material", "antd", "@chakra-ui/react", "bootstrap", "bulma", "@mantine/core"],
@@ -23,7 +23,7 @@ export const BLOQUEADOS = {
 
 const COMO = dica({
   motivo: "cada stack nova multiplica manutenção, treino e risco; a plataforma é feita para muitos sistemas pequenos com UMA base.",
-  errado: "npm install fastify      // ou: knex, vue, styled-components, mysql2",
+  errado: "npm install express      // ou: knex, vue, styled-components, mysql2",
   certo: "use o equivalente da stack de referência; se houver motivo de verdade, escreva o ADR em docs/decisoes/ citando o pacote e o porquê",
   copie: "docs/decisoes/0011-stack-de-referencia.md (a lista) e o sistema gerado por `node les/novo.mjs`",
   extra: "Antes de decidir, chame o agente `guardiao-de-stack` (.claude/agents/guardiao-de-stack.md).",

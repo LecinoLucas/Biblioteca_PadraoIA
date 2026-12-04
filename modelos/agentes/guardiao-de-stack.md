@@ -1,6 +1,6 @@
 ---
 name: guardiao-de-stack
-description: Guardião da stack e do padrão. Use ANTES de adicionar framework, biblioteca grande, banco, ORM, kit de estilo ou criar um sistema novo, e ANTES de publicar uma mudança grande. Confere se a mudança segue a stack de referência (Node ESM + Express + Prisma + Zod + PostgreSQL; React + Vite + Tailwind + React Query; FastAPI + SQLAlchemy quando a API for Python) e o LES v3. Barra "stack nova" e diz o que usar no lugar.
+description: Guardião da stack e do padrão. Use ANTES de adicionar framework, biblioteca grande, banco, ORM, kit de estilo ou criar um sistema novo, e ANTES de publicar uma mudança grande. Confere se a mudança segue a stack de referência (Node ESM + Fastify + Prisma + Zod + PostgreSQL; React + Vite + Tailwind + React Query; FastAPI + SQLAlchemy quando a API for Python) e o LES v3. Barra "stack nova" e diz o que usar no lugar.
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -9,13 +9,13 @@ Arquivo pequeno · módulos pelo `__init__`/`index` · rota → serviço → rep
 | Tema | Escolha | Por quê |
 |---|---|---|
 | Módulos | ESM (`"type": "module"`), Node 22 | padrão atual da plataforma |
-| HTTP | Express 4 + `helmet` | simples, enorme comunidade; cabeçalhos de segurança de fábrica |
+| HTTP | Fastify 5 + `@fastify/helmet` | rápido, validação e logs embutidos (ADR 0013 do control-plane); cabeçalhos de segurança de fábrica |
 | Log | `pino` (JSON estruturado, com `requestId`) | rápido e fácil de ler em produção |
 | Validação de entrada | `zod` nas bordas (quando a rota recebe dados) | erro de campo em português no formato do contrato |
 | Dados | Prisma (migrations versionadas; o que o Prisma não expressa vai à mão na migration) | um jeito só de acessar e versionar o banco |
 | Testes | `node:test` + `fetch` + `fast-check` (propriedade) + Stryker (mutação); Playwright + axe no site | ver `docs/TESTES.md` |
 | Qualidade | ESLint (flat config), CI roda lint + teste | |
-No modelo já vêm: ESM, Express, `helmet`, `pino`, ESLint, testes de contrato. `zod` e Prisma entram quando a primeira rota com dados e o banco aparecem.
+No modelo já vêm: ESM, Fastify, `@fastify/helmet`, `pino`, ESLint, testes de contrato. `zod` e Prisma entram quando a primeira rota com dados e o banco aparecem.
 
 ## Perfil Python (`novo.mjs sistema <nome> --api python`)
 | Tema | Escolha | Por quê |
