@@ -282,3 +282,13 @@ test("LES-28 telas: cor da paleta, text-[Npx] e espaço em px solto falham; toke
   });
   assert.deepEqual(regras(raiz), ["LES-28:erro:src/Tela.jsx", "LES-28:erro:src/Tela.jsx", "LES-28:erro:src/Tela.jsx"]);
 });
+
+test("LES-29 dicas: IconButton sem label e campo fora do Field sem rótulo falham; Field, aria-label e id passam", () => {
+  const raiz = projeto({
+    "src/tokens.css": ":root{}\n",
+    "src/ui/B.jsx": "export const B = () => <div />;\n",
+    "src/Ruim.jsx": 'export const R = () => (\n  <div>\n    <IconButton icon={X} onClick={() => f(1)} />\n    <Input\n      value={a}\n      onChange={(e) => set(e.target.value)}\n    />\n  </div>\n);\n',
+    "src/Bom.jsx": 'export const G = () => (\n  <div>\n    <IconButton label="Excluir" icon={X} />\n    <Field label="Nome" hint="x"><Input value={a} /></Field>\n    <Input aria-label="Buscar" />\n    <Select id="s" />\n  </div>\n);\n',
+  });
+  assert.deepEqual(regras(raiz), ["LES-29:erro:src/Ruim.jsx", "LES-29:erro:src/Ruim.jsx"]);
+});
