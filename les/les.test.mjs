@@ -268,3 +268,17 @@ test("LES-13 PWA: manifest sozinho (sem service worker) é erro; com service wor
   const comSw = regras(projeto({ ...base, "loja-web/public/manifest.webmanifest": "{}", "loja-web/public/sw.js": "//\n" })).filter((r) => r.startsWith("LES-13"));
   assert.deepEqual(comSw, []);
 });
+
+test("LES-12 lê o arquivo inteiro: <button em uma linha e atributos na seguinte também falha", () => {
+  const raiz = projeto({ "src/tokens.css": ":root{}\n", "src/ui/B.jsx": "export const B = () => <div />;\n", "src/Tela.jsx": "export const T = () => (\n  <button\n    onClick={f}\n  >ok</button>\n);\n" });
+  assert.deepEqual(regras(raiz), ["LES-12:erro:src/Tela.jsx"]);
+});
+
+test("LES-28 telas: cor da paleta, text-[Npx] e espaço em px solto falham; token e les-ok passam", () => {
+  const raiz = projeto({
+    "src/tokens.css": ":root{}\n",
+    "src/Tela.jsx": 'export const T = () => <p className="bg-rose-500/10 text-[10px] px-[13px] text-fg bg-surface">x</p>;\n',
+    "src/Ok.jsx": 'export const O = () => <p className="text-rose-300">x</p>; // les-ok exemplo\n',
+  });
+  assert.deepEqual(regras(raiz), ["LES-28:erro:src/Tela.jsx", "LES-28:erro:src/Tela.jsx", "LES-28:erro:src/Tela.jsx"]);
+});

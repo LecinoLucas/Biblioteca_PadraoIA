@@ -72,11 +72,17 @@ export function conferir({ arquivos, raiz, config, rapido }) {
   if (kit) {
     for (const a of arquivos) {
       if (!/\.(jsx|tsx)$/.test(a.rel) || ehTeste(a.rel) || new RegExp(`(^|/)${kit}/`).test(a.rel)) continue;
-      a.texto.split("\n").forEach((linha, i) => {
-        if (linha.includes("les-ok")) return;
-        const cru = /<(button|input|select|textarea|table|dialog)[\s>]/.exec(linha);
-        if (cru) saida.push(violacao("LES-12", "erro", a.rel, i + 1, `elemento <${cru[1]}> cru na tela`, `Use o componente do kit (pasta ${kit}/). Se faltar, crie no kit, nunca na tela: assim o visual muda em um lugar só.`));
-        else if (/style=\{\{/.test(linha)) saida.push(violacao("LES-12", "erro", a.rel, i + 1, "estilo escrito direto na tela (style={{...}})", "Use classe do kit/tokens. Estilo solto na tela é o que faz o visual ser refeito 200 vezes."));
+      const linhas = a.texto.split("\n");
+      const linhaDe = (pos) => a.texto.slice(0, pos).split("\n").length;
+      // lê o arquivo inteiro: <button\n  onClick=... também é elemento cru
+      for (const m of a.texto.matchAll(/<(button|input|select|textarea|table|dialog)(?=[\s>/])/g)) {
+        const n = linhaDe(m.index);
+        if (linhas[n - 1].includes("les-ok")) continue;
+        saida.push(violacao("LES-12", "erro", a.rel, n, `elemento <${m[1]}> cru na tela`, `Use o componente do kit (pasta ${kit}/). Se faltar, crie no kit, nunca na tela: assim o visual muda em um lugar só.`));
+      }
+      linhas.forEach((linha, i) => {
+        if (linha.includes("les-ok") || !/style=\{\{/.test(linha)) return;
+        saida.push(violacao("LES-12", "erro", a.rel, i + 1, "estilo escrito direto na tela (style={{...}})", "Use classe do kit/tokens. Estilo solto na tela é o que faz o visual ser refeito 200 vezes."));
       });
     }
   }
