@@ -318,3 +318,10 @@ test("instalar-tour põe public/vendor no ignorar do LES, mesmo com o config na 
   instalarTour(path.join(raiz, "frontend"));
   assert.equal(JSON.parse(fs.readFileSync(path.join(raiz, ".les", "config.json"), "utf8")).ignorar.length, 1);
 });
+
+test("instalar-tour --bundler põe tudo dentro do módulo (para o Vite empacotar)", async () => {
+  const { instalarTour } = await import("./instalar-tour.mjs");
+  const r = instalarTour(fs.mkdtempSync(path.join(os.tmpdir(), "tour-")), { bundler: true });
+  assert.ok(r.criados.includes("src/tour/vendor/driver.js.iife.js") && r.criados.includes("src/tour/tour.css"));
+  assert.ok(!r.criados.some((f) => f.startsWith("public/")));
+});

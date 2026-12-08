@@ -19,6 +19,8 @@ node les/instalar-tour.mjs <site-estatico> --modulo public --sem-react
 ```
 Cria `public/vendor/driver.js/`, `public/tour/tour.css`, `src/tour/tour.js`, `src/tour/tour.passos.js` e `src/tour/BotaoTour.jsx`. Nunca sobrescreve.
 
+**Servidor que só entrega `/assets/`** (ex.: o Catálogo, com lista de arquivos permitidos): use `--bundler`. Os arquivos vão para `src/tour/vendor/` e `src/tour/tour.css`, e o Vite os empacota com hash em `/assets/`. No código: `import script from "./vendor/driver.js.iife.js?url"`, idem `driver.css?url` e `tour.css?url`, e passe `opcoes={{ urls: { script, driverCss, css } }}` ao `BotaoTour`. Descubra qual caso é **abrindo o tutorial num build de verdade**, não só no `vite dev`.
+
 ## Usar
 1. Marque na tela os elementos: `<nav data-tour="menu">`.
 2. Escreva os passos em `tour.passos.js` (`{ alvo: "menu", titulo, texto }`); passo cujo elemento não está visível na tela é ignorado.

@@ -24,11 +24,13 @@ let promessaDriver = null;
 /** Carrega a biblioteca só na primeira vez que o tutorial é pedido (uma vez por página). */
 export function carregarDriver(opcoes = {}) {
   if (window.driver?.js?.driver) return Promise.resolve(window.driver.js.driver);
-  const { baseDriver, css } = { ...PADRAO, ...opcoes };
+  const { baseDriver, css, urls } = { ...PADRAO, ...opcoes };
+  // `urls` (opcional) troca os três endereços, para quem deixa o Vite empacotar os arquivos (import "...?url").
+  const alvo = { script: baseDriver + "driver.js.iife.js", driverCss: baseDriver + "driver.css", css, ...urls };
   promessaDriver ??= Promise.all([
-    anexar("link", { rel: "stylesheet", href: baseDriver + "driver.css" }),
-    anexar("link", { rel: "stylesheet", href: css }),
-    anexar("script", { src: baseDriver + "driver.js.iife.js" }),
+    anexar("link", { rel: "stylesheet", href: alvo.driverCss }),
+    anexar("link", { rel: "stylesheet", href: alvo.css }),
+    anexar("script", { src: alvo.script }),
   ]).then(() => window.driver.js.driver, (erro) => {
     promessaDriver = null; // deixa tentar de novo se a rede falhou
     throw erro;
