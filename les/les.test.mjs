@@ -306,3 +306,15 @@ test("instalar-tour copia o kit, cria o ADR e não sobrescreve", async () => {
   const s = instalarTour(fs.mkdtempSync(path.join(os.tmpdir(), "tour-")), { modulo: "public", react: false });
   assert.ok(s.criados.includes("public/tour.js") && !s.criados.some((r) => r.endsWith("BotaoTour.jsx")));
 });
+
+test("instalar-tour põe public/vendor no ignorar do LES, mesmo com o config na pasta de cima", async () => {
+  const { instalarTour } = await import("./instalar-tour.mjs");
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "tour-"));
+  fs.mkdirSync(path.join(raiz, ".les"));
+  fs.writeFileSync(path.join(raiz, ".les", "config.json"), '{"ignorar":[]}');
+  fs.mkdirSync(path.join(raiz, "frontend"));
+  instalarTour(path.join(raiz, "frontend"));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(raiz, ".les", "config.json"), "utf8")).ignorar, ["frontend/public/vendor"]);
+  instalarTour(path.join(raiz, "frontend"));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(raiz, ".les", "config.json"), "utf8")).ignorar.length, 1);
+});

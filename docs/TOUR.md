@@ -21,7 +21,7 @@ Cria `public/vendor/driver.js/`, `public/tour/tour.css`, `src/tour/tour.js`, `sr
 
 ## Usar
 1. Marque na tela os elementos: `<nav data-tour="menu">`.
-2. Escreva os passos em `tour.passos.js` (`{ alvo: "menu", titulo, texto }`); passo cujo elemento não está na tela é ignorado.
+2. Escreva os passos em `tour.passos.js` (`{ alvo: "menu", titulo, texto }`); passo cujo elemento não está visível na tela é ignorado.
 3. Coloque `<BotaoTour id="inicio" passos={TOURS.inicio} />` num lugar fixo do cabeçalho (o mesmo em todos os sistemas). Sem React: `bindTour` do seu código chama `iniciarTour(TOURS.inicio, { id: "inicio" })`.
 4. Primeira visita (opcional): `abrirNaPrimeiraVez` ou `iniciarTourSePrimeiraVez`. Por padrão **não abre sozinho**.
 

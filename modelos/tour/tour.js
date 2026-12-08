@@ -39,8 +39,13 @@ export function carregarDriver(opcoes = {}) {
 /** Passos de um tutorial: [{ alvo: "agenda", titulo, texto }]. `alvo` é o valor de data-tour (ou um seletor CSS começando por "#", "." ou "["). */
 export function passosVisiveis(passos, raiz = document) {
   const seletor = (alvo) => (/^[#.[]/.test(alvo) ? alvo : `[data-tour="${alvo}"]`);
+  // só entra o elemento que está de fato na tela (existe, tem tamanho e não está fora da janela, como o menu fechado no celular)
+  const naTela = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.right > 0 && r.left < window.innerWidth;
+  };
   return passos
-    .filter((p) => raiz.querySelector(seletor(p.alvo)))
+    .filter((p) => { const el = raiz.querySelector(seletor(p.alvo)); return el && naTela(el); })
     .map((p) => ({ element: seletor(p.alvo), popover: { title: p.titulo, description: p.texto } }));
 }
 

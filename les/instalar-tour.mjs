@@ -26,14 +26,18 @@ export function instalarTour(destino, { modulo = "src/tour", react = true, adr =
   copiar(path.join(KIT, "tour.passos.exemplo.js"), `${modulo}/tour.passos.js`);
   if (react) copiar(path.join(KIT, "BotaoTour.jsx"), `${modulo}/BotaoTour.jsx`);
   // driver.js é arquivo minificado de terceiros: fica fora do verificador (régua de tamanho, cores).
-  const cfg = path.join(destino, ".les", "config.json");
+  // (o LES roda na raiz do repositório: procura o .les/config.json na pasta e nas duas de cima)
+  let raizLes = destino;
+  for (let i = 0; i < 3 && !fs.existsSync(path.join(raizLes, ".les", "config.json")); i++) raizLes = path.dirname(raizLes);
+  const cfg = path.join(raizLes, ".les", "config.json");
   if (fs.existsSync(cfg)) {
+    const ignorado = path.relative(raizLes, path.join(destino, "public", "vendor")).split(path.sep).join("/");
     const dados = JSON.parse(fs.readFileSync(cfg, "utf8"));
     dados.ignorar = Array.isArray(dados.ignorar) ? dados.ignorar : [];
-    if (!dados.ignorar.includes("public/vendor")) {
-      dados.ignorar.push("public/vendor");
+    if (!dados.ignorar.includes(ignorado)) {
+      dados.ignorar.push(ignorado);
       fs.writeFileSync(cfg, `${JSON.stringify(dados, null, 2)}\n`);
-      criados.push(".les/config.json (ignorar public/vendor)");
+      criados.push(`.les/config.json (ignorar ${ignorado})`);
     }
   }
   if (adr) {
