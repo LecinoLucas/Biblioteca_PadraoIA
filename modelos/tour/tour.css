@@ -1,0 +1,16 @@
+/* Visual do tutorial (driver.js) só com tokens do sistema: claro e escuro. Nenhuma cor escrita direto.
+   Tokens usados: --surface, --fg, --fg-2, --line-strong, --hover-strong, --brand, --brand-solid, --on-brand.
+   Opcional: --tour-destaque (fundo do botão Próximo; padrão --brand-solid). */
+.driver-popover.tour-popover { background: var(--surface); color: var(--fg); border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: 0 20px 60px var(--line-strong); }
+.driver-popover.tour-popover .driver-popover-title { color: var(--fg); font-weight: 700; }
+.driver-popover.tour-popover .driver-popover-description,
+.driver-popover.tour-popover .driver-popover-progress-text { color: var(--fg-2); }
+.driver-popover.tour-popover .driver-popover-arrow-side-left.driver-popover-arrow { border-left-color: var(--surface); }
+.driver-popover.tour-popover .driver-popover-arrow-side-right.driver-popover-arrow { border-right-color: var(--surface); }
+.driver-popover.tour-popover .driver-popover-arrow-side-top.driver-popover-arrow { border-top-color: var(--surface); }
+.driver-popover.tour-popover .driver-popover-arrow-side-bottom.driver-popover-arrow { border-bottom-color: var(--surface); }
+.driver-popover.tour-popover button { border-radius: 10px; border: 1px solid var(--line-strong); background: var(--hover-strong); color: var(--fg); text-shadow: none; font-weight: 600; padding: 8px 14px; min-height: 36px; }
+.driver-popover.tour-popover .driver-popover-next-btn { background: var(--tour-destaque, var(--brand-solid)); border-color: transparent; color: var(--on-brand); }
+.driver-popover.tour-popover button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.driver-popover.tour-popover .driver-popover-close-btn { color: var(--fg-2); border: 0; background: transparent; }
+@media (prefers-reduced-motion: reduce) { .driver-popover.tour-popover, .driver-overlay { transition: none; animation: none; } }

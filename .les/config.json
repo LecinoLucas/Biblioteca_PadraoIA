@@ -1,0 +1,6 @@
+{
+  "ignorar": ["modelos/tour/vendor"],
+  "permitirCores": [],
+  "modulosComuns": ["shared", "comum", "common"],
+  "tokens": null
+}

@@ -292,3 +292,17 @@ test("LES-29 dicas: IconButton sem label e campo fora do Field sem rótulo falha
   });
   assert.deepEqual(regras(raiz), ["LES-29:erro:src/Ruim.jsx", "LES-29:erro:src/Ruim.jsx"]);
 });
+
+test("instalar-tour copia o kit, cria o ADR e não sobrescreve", async () => {
+  const { instalarTour } = await import("./instalar-tour.mjs");
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "tour-"));
+  const a = instalarTour(raiz, { adr: "docs/decisoes/0007-tour-guiado.md" });
+  for (const rel of ["public/vendor/driver.js/driver.js.iife.js", "public/vendor/driver.js/LICENSE", "public/tour/tour.css", "src/tour/tour.js", "src/tour/tour.passos.js", "src/tour/BotaoTour.jsx", "docs/decisoes/0007-tour-guiado.md"]) assert.ok(a.criados.includes(rel), `faltou ${rel}`);
+  assert.match(fs.readFileSync(path.join(raiz, "docs/decisoes/0007-tour-guiado.md"), "utf8"), /^# 0007\./);
+  fs.writeFileSync(path.join(raiz, "src/tour/tour.js"), "// meu\n");
+  const b = instalarTour(raiz, { adr: "docs/decisoes/0007-tour-guiado.md" });
+  assert.equal(b.criados.length, 0);
+  assert.equal(fs.readFileSync(path.join(raiz, "src/tour/tour.js"), "utf8"), "// meu\n");
+  const s = instalarTour(fs.mkdtempSync(path.join(os.tmpdir(), "tour-")), { modulo: "public", react: false });
+  assert.ok(s.criados.includes("public/tour.js") && !s.criados.some((r) => r.endsWith("BotaoTour.jsx")));
+});
