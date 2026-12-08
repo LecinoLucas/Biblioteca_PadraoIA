@@ -51,6 +51,14 @@ export function passosVisiveis(passos, raiz = document) {
     .map((p) => ({ element: seletor(p.alvo), popover: { title: p.titulo, description: p.texto } }));
 }
 
+// O driver.js marca o elemento em destaque com aria-haspopup/aria-expanded/aria-controls. Em elemento sem papel interativo
+// (um <div> ou <nav>) isso é ARIA inválido (axe: aria-allowed-attr), então tiramos nesses casos.
+const INTERATIVOS = "button, a[href], input, select, textarea, summary, [role]";
+function limparAriaInvalido(el) {
+  if (!el || el.matches?.(INTERATIVOS)) return;
+  for (const atributo of ["aria-haspopup", "aria-expanded", "aria-controls"]) el.removeAttribute(atributo);
+}
+
 function lerMemoria(chave) {
   try { return localStorage.getItem(chave) === "1"; } catch { return false; }
 }
@@ -74,6 +82,7 @@ export async function iniciarTour(passos, opcoes = {}) {
       progressText: TEXTOS.progresso,
       popoverClass: "tour-popover",
       steps,
+      onHighlighted: limparAriaInvalido,
       onDestroyed: () => { if (chaveMemoria) gravarMemoria(chaveMemoria); },
     });
     instancia.drive();
